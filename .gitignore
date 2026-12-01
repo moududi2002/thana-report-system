@@ -1,0 +1,14 @@
+# .gitignore
+node_modules
+.next
+dist
+.turbo
+.env
+.env.*
+!.env.example
+*.log
+backups/
+
+pss.text
+
+apps/api/src/generated

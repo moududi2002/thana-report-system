@@ -1,0 +1,5 @@
+24.22.1
+# .npmrc
+engine-strict=true
+auto-install-peers=true
+save-exact=true

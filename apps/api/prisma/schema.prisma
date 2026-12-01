@@ -1,0 +1,355 @@
+// apps/api/prisma/schema.prisma
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Enums ─────────────
+
+enum Role {
+  SUPER_ADMIN
+  BRANCH_ADMIN
+  THANA_ADMIN
+  VIEWER
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  REVISION_REQUESTED
+  REJECTED
+  APPROVED
+}
+
+enum ReportEvent {
+  SUBMITTED
+  REVISION_REQUESTED
+  REJECTED
+  APPROVED
+  REOPENED
+}
+
+enum PeriodType {
+  MONTHLY
+  HALF_YEARLY
+  YEARLY
+}
+
+enum TripOptionKind {
+  ROLE
+  PURPOSE
+}
+
+// ───────────── সংগঠন কাঠামো ─────────────
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  thanas        Thana[]
+  users         User[]
+  deadlines     ReportDeadline[]
+  tripOptions   TripOption[]
+  branchReports BranchReport[]
+
+  @@map("branches")
+}
+
+model Thana {
+  id        String   @id @default(uuid())
+  branchId  String
+  code      Int
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branch  Branch   @relation(fields: [branchId], references: [id])
+  users   User[]
+  reports Report[]
+
+  @@unique([branchId, code])
+  @@unique([branchId, name])
+  @@map("thanas")
+}
+
+// ───────────── ইউজার ও সেশন ─────────────
+
+model User {
+  id           String    @id @default(uuid())
+  branchId     String
+  thanaId      String?
+  username     String    @unique
+  email        String?   @unique
+  name         String
+  passwordHash String
+  role         Role
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  branch   Branch  @relation(fields: [branchId], references: [id])
+  thana    Thana?  @relation(fields: [thanaId], references: [id])
+  sessions Session[]
+  auditLogs AuditLog[]
+
+  createdReports Report[]       @relation("ReportCreator")
+  approvedReports Report[]      @relation("ReportApprover")
+  reviews        ReportReview[]
+  snapshots      ReportSnapshot[]
+  generatedBranchReports BranchReport[]
+
+  @@index([branchId, role])
+  @@index([thanaId])
+  @@map("users")
+}
+
+model Session {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String    @unique
+  ip         String?
+  userAgent  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ───────────── Template ও Deadline ─────────────
+
+model ReportTemplate {
+  id        String   @id @default(uuid())
+  key       String
+  version   Int
+  sha256    String
+  filePath  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  reports Report[]
+
+  @@unique([key, version])
+  @@map("report_templates")
+}
+
+model ReportDeadline {
+  id                 String    @id @default(uuid())
+  branchId           String
+  year               Int
+  month              Int
+  submissionDeadline DateTime
+  correctionDeadline DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id])
+
+  @@unique([branchId, year, month])
+  @@map("report_deadlines")
+}
+
+// ───────────── থানার মাসিক রিপোর্ট ─────────────
+
+model Report {
+  id               String       @id @default(uuid())
+  thanaId          String
+  templateId       String
+  year             Int
+  month            Int
+  sessionLabel     String
+  status           ReportStatus @default(DRAFT)
+  revision         Int          @default(0)
+  data             Json         @default("{}")
+  overrides        Json         @default("{}")
+  previousReportId String? @unique
+  createdById      String
+  approvedById     String?
+  submittedAt      DateTime?
+  approvedAt       DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  thana          Thana          @relation(fields: [thanaId], references: [id])
+  template       ReportTemplate @relation(fields: [templateId], references: [id])
+  previousReport Report?        @relation("ReportChain", fields: [previousReportId], references: [id])
+  nextReport     Report?        @relation("ReportChain")
+  createdBy      User           @relation("ReportCreator", fields: [createdById], references: [id])
+  approvedBy     User?          @relation("ReportApprover", fields: [approvedById], references: [id])
+
+  expenseItems ExpenseCustomItem[]
+  staffEntries StaffEntry[]
+  tripEntries  TripEntry[]
+  reviews      ReportReview[]
+  snapshots    ReportSnapshot[]
+
+  @@unique([thanaId, year, month])
+  @@index([status, year, month])
+  @@map("reports")
+}
+
+// পেজ ৬: ব্যয়ের কাস্টম খাত (নির্ধারিত খাতের নিচে)
+model ExpenseCustomItem {
+  id        String  @id @default(uuid())
+  reportId  String
+  label     String
+  amount    Decimal @db.Decimal(14, 2)
+  sortOrder Int     @default(0)
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("expense_custom_items")
+}
+
+// পেজ ৭: কর্মী বৃদ্ধি তালিকা
+model StaffEntry {
+  id             String  @id @default(uuid())
+  reportId       String
+  serial         Int
+  name           String
+  thanaCode      Int
+  instCategory   String?
+  instSubCategory String?
+  classYear      String?
+  subject        String?
+  responsibility String?
+  workerSince    String?
+  sector         String?
+  subSector      String?
+  bloodGroup     String?
+  district       String?
+  upazila        String?
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, serial])
+  @@map("staff_entries")
+}
+
+// পেজ ৮: সফরের ড্রপডাউন মাস্টার লিস্ট (সব থানার জন্য এক)
+model TripOption {
+  id        String         @id @default(uuid())
+  branchId  String
+  kind      TripOptionKind
+  label     String
+  sortOrder Int            @default(0)
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now())
+
+  branch   Branch      @relation(fields: [branchId], references: [id])
+  asRole   TripEntry[] @relation("TripRole")
+  asPurpose TripEntry[] @relation("TripPurpose")
+
+  @@unique([branchId, kind, label])
+  @@map("trip_options")
+}
+
+model TripEntry {
+  id        String @id @default(uuid())
+  reportId  String
+  roleId    String
+  purposeId String
+  days      Int    @default(0)
+  times     Int    @default(0)
+  sortOrder Int    @default(0)
+
+  report  Report     @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  role    TripOption @relation("TripRole", fields: [roleId], references: [id])
+  purpose TripOption @relation("TripPurpose", fields: [purposeId], references: [id])
+
+  @@index([reportId])
+  @@map("trip_entries")
+}
+
+// ───────────── অনুমোদন প্রক্রিয়া ও ইতিহাস ─────────────
+
+model ReportReview {
+  id        String      @id @default(uuid())
+  reportId  String
+  byUserId  String
+  event     ReportEvent
+  note      String?
+  createdAt DateTime    @default(now())
+
+  report Report @relation(fields: [reportId], references: [id])
+  byUser User   @relation(fields: [byUserId], references: [id])
+
+  @@index([reportId, createdAt])
+  @@map("report_reviews")
+}
+
+// append-only: প্রতিটি জমা/অনুমোদনের পূর্ণ অবস্থা (ডাটাবেস trigger দিয়ে সুরক্ষিত)
+model ReportSnapshot {
+  id        String      @id @default(uuid())
+  reportId  String
+  revision  Int
+  event     ReportEvent
+  content   Json
+  byUserId  String
+  createdAt DateTime    @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  byUser User   @relation(fields: [byUserId], references: [id])
+
+  @@index([reportId, revision])
+  @@map("report_snapshots")
+}
+
+// ───────────── শাখার সমষ্টিগত রিপোর্ট ─────────────
+
+model BranchReport {
+  id             String     @id @default(uuid())
+  branchId       String
+  periodType     PeriodType
+  year           Int
+  periodIndex    Int        // মাসিক: ১-১২, ষাণ্মাসিক: ১-২, বার্ষিক: ০
+  data           Json
+  extras         Json?      // শাখা-লিখিত পেজ ৮/৯ (ঐচ্ছিক)
+  thanasIncluded Int
+  thanasTotal    Int
+  sourceReportIds String[]
+  generatedById  String
+  generatedAt    DateTime   @default(now())
+
+  branch      Branch @relation(fields: [branchId], references: [id])
+  generatedBy User   @relation(fields: [generatedById], references: [id])
+
+  @@unique([branchId, periodType, year, periodIndex])
+  @@map("branch_reports")
+}
+
+// ───────────── Audit Log (append-only) ─────────────
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

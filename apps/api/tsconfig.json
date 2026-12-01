@@ -1,0 +1,5 @@
+{
+  "extends": "@repo/config-typescript/nest.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": true },
+  "include": ["src", "prisma", "prisma.config.ts"]
+}
