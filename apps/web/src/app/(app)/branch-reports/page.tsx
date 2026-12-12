@@ -16,7 +16,7 @@ import { RoleGate } from "@/components/role-gate";
 import { api, ApiError } from "@/lib/api";
 import { toBn, toEn } from "@/lib/bn";
 import { fmtDateTime } from "@/lib/datetime";
-import { periodTitle } from "@/lib/period";
+import { HALF_LABELS, periodTitle, sessionOfDate } from "@/lib/period";
 import { useBranchReports } from "@/lib/queries";
 
 export default function BranchReportsPage() {
@@ -24,6 +24,7 @@ export default function BranchReportsPage() {
   const queryClient = useQueryClient();
   const now = new Date();
   const [type, setType] = useState<PeriodType>(PeriodType.MONTHLY);
+  // মাসিকে সাল, ষাণ্মাসিক/বার্ষিকে সেশন (সেশন ২০২৪ = ডিসেম্বর ২০২৩–নভেম্বর ২০২৪)
   const [year, setYear] = useState(String(now.getFullYear()));
   const [index, setIndex] = useState(String(Math.max(1, now.getMonth())) /* আগের মাস */);
   const [busy, setBusy] = useState(false);
@@ -67,6 +68,7 @@ export default function BranchReportsPage() {
                 const t = e.target.value as PeriodType;
                 setType(t);
                 setIndex(t === "HALF_YEARLY" ? "1" : String(Math.max(1, now.getMonth())));
+                setYear(String(t === "MONTHLY" ? now.getFullYear() : sessionOfDate(now)));
               }}
             >
               {Object.values(PeriodType).map((p) => (
@@ -74,7 +76,10 @@ export default function BranchReportsPage() {
               ))}
             </Select>
           </Field>
-          <Field label="সাল">
+          <Field
+            label={type === "MONTHLY" ? "সাল" : "সেশন"}
+            hint={type === "MONTHLY" ? undefined : `ডিসেম্বর ${toBn(Number(year) - 1)} – নভেম্বর ${toBn(year)}`}
+          >
             <Input inputMode="numeric" value={toBn(year)} onChange={(e) => setYear(toEn(e.target.value))} />
           </Field>
           {type === "MONTHLY" ? (
@@ -88,8 +93,8 @@ export default function BranchReportsPage() {
           ) : type === "HALF_YEARLY" ? (
             <Field label="ষাণ্মাসিক">
               <Select value={index} onChange={(e) => setIndex(e.target.value)}>
-                <option value="1">জানুয়ারি–জুন</option>
-                <option value="2">জুলাই–ডিসেম্বর</option>
+                <option value="1">{HALF_LABELS[1]}</option>
+                <option value="2">{HALF_LABELS[2]}</option>
               </Select>
             </Field>
           ) : (

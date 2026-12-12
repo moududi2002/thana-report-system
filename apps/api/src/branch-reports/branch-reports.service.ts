@@ -15,7 +15,7 @@ import {
   aggregateThanas,
   expenseExtraValues,
   mergeExpenseItems,
-  monthsOfPeriod,
+  periodMonths,
   REPORT_FORMULAS,
   SECTIONS,
   type AggOutput,
@@ -23,6 +23,8 @@ import {
   type ListBranchReportsQuery,
   type SaveBranchExtrasInput,
   type ThanaAggInput,
+  type YearMonth,
+  ymKey,
 } from "@repo/validation";
 import type { AuthUser } from "../common/types/auth-user";
 import type { Prisma } from "../generated/prisma/client";
@@ -115,22 +117,30 @@ export class BranchReportsService {
   }
 
   /** প্রতিটি রিপোর্টের সর্বশেষ APPROVED snapshot (বর্তমানে অনুমোদিত অবস্থায় থাকা রিপোর্টের) */
-  private async approvedContents(branchId: string, year: number, months: number[]) {
+  private async approvedContents(branchId: string, months: YearMonth[]) {
+    // সেশনের সময়কাল দুই ক্যালেন্ডার বছর ছুঁতে পারে (ডিসেম্বর আগের বছরের), তাই সাল-মাস জোড়া ধরে খোঁজা
+    const byYear = new Map<number, number[]>();
+    for (const m of months) byYear.set(m.year, [...(byYear.get(m.year) ?? []), m.month]);
     const snaps = await this.prisma.reportSnapshot.findMany({
       where: {
         event: "APPROVED",
-        report: { status: "APPROVED", year, month: { in: months }, thana: { branchId } },
+        report: {
+          status: "APPROVED",
+          thana: { branchId },
+          OR: [...byYear].map(([year, ms]) => ({ year, month: { in: ms } })),
+        },
       },
       orderBy: [{ createdAt: "desc" }],
       select: {
         reportId: true,
         content: true,
-        report: { select: { month: true, thanaId: true, thana: { select: { code: true } } } },
+        report: { select: { year: true, month: true, thanaId: true, thana: { select: { code: true } } } },
       },
     });
     const seen = new Set<string>();
     const out: {
       reportId: string;
+      year: number;
       month: number;
       thanaId: string;
       thanaCode: number;
@@ -141,21 +151,22 @@ export class BranchReportsService {
       seen.add(s.reportId);
       out.push({
         reportId: s.reportId,
+        year: s.report.year,
         month: s.report.month,
         thanaId: s.report.thanaId,
         thanaCode: s.report.thana.code,
         content: s.content as unknown as ReportSnapshotContent,
       });
     }
-    return out.sort((a, b) => a.month - b.month || a.thanaCode - b.thanaCode);
+    return out.sort((a, b) => ymKey(a) - ymKey(b) || a.thanaCode - b.thanaCode);
   }
 
   async generate(actor: AuthUser, input: GenerateBranchReportInput): Promise<BranchReportDto> {
     this.assertBranchLevel(actor);
-    const months = monthsOfPeriod(input.periodType, input.periodIndex);
+    const months = periodMonths(input.periodType, input.year, input.periodIndex);
     if (!months) throw new BadRequestException("সময়কাল সঠিক নয়");
 
-    const items = await this.approvedContents(actor.branchId, input.year, months);
+    const items = await this.approvedContents(actor.branchId, months);
     if (items.length === 0) throw new BadRequestException("এই সময়ে কোনো অনুমোদিত রিপোর্ট নেই");
 
     const numericKeys = this.engine.numericInputKeys();
@@ -166,11 +177,12 @@ export class BranchReportsService {
       extra: expenseExtraValues(c.expenseItems ?? []),
     });
 
-    // মাসওয়ারি থানা-যোগ
-    const monthsWithData = months.filter((m) => items.some((i) => i.month === m));
+    // মাসওয়ারি থানা-যোগ (ক্রম অনুযায়ী: সেশনে ডিসেম্বর প্রথমে)
+    const sameMonth = (a: YearMonth, b: YearMonth) => a.year === b.year && a.month === b.month;
+    const monthsWithData = months.filter((m) => items.some((i) => sameMonth(i, m)));
     const monthly = monthsWithData.map((m) =>
       aggregateThanas(
-        items.filter((i) => i.month === m).map((i) => toAgg(i.content)),
+        items.filter((i) => sameMonth(i, m)).map((i) => toAgg(i.content)),
         numericKeys,
         REPORT_FORMULAS,
       ),
@@ -201,7 +213,7 @@ export class BranchReportsService {
       values: result.values,
       expenseItems: mergeExpenseItems(items.map((i) => i.content.expenseItems ?? [])),
       staffEntries: items.flatMap((i) => i.content.staffEntries ?? []),
-      months: monthsWithData,
+      months: monthsWithData.map((m) => m.month),
       missingThanas,
     };
 

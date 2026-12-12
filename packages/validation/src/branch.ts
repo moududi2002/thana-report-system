@@ -1,6 +1,6 @@
 // packages/validation/src/branch.ts
 import { z } from "zod";
-import { monthsOfPeriod } from "./branch-aggregate";
+import { periodMonths } from "./branch-aggregate";
 import { tripEntrySchema } from "./report";
 
 const periodTypeSchema = z.enum(["MONTHLY", "HALF_YEARLY", "YEARLY"]);
@@ -8,12 +8,13 @@ const periodTypeSchema = z.enum(["MONTHLY", "HALF_YEARLY", "YEARLY"]);
 export const generateBranchReportSchema = z
   .object({
     periodType: periodTypeSchema,
+    /** মাসিক: সাল; ষাণ্মাসিক ও বার্ষিক: সেশন (সেশন ২০২৪ = ডিসেম্বর ২০২৩–নভেম্বর ২০২৪) */
     year: z.number().int().min(2000).max(2100),
-    /** মাসিক: মাস ১–১২; ষাণ্মাসিক: ১ বা ২; বার্ষিক: ০ */
+    /** মাসিক: মাস ১–১২; ষাণ্মাসিক: ১ (ডিসেম্বর–মে) বা ২ (জুন–নভেম্বর); বার্ষিক: ০ */
     periodIndex: z.number().int().min(0).max(12),
   })
   .superRefine((v, ctx) => {
-    if (!monthsOfPeriod(v.periodType, v.periodIndex)) {
+    if (!periodMonths(v.periodType, v.year, v.periodIndex)) {
       ctx.addIssue({ code: "custom", path: ["periodIndex"], message: "সময়কাল সঠিক নয়" });
     }
   });

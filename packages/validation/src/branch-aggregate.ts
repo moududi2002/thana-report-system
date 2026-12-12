@@ -136,13 +136,48 @@ export function mergeExpenseItems(
 
 export type PeriodKind = "MONTHLY" | "HALF_YEARLY" | "YEARLY";
 
-/** মাসিক: ১–১২ (মাস নম্বর); ষাণ্মাসিক: ১ = জানু–জুন, ২ = জুলাই–ডিসেম্বর; বার্ষিক: ০ */
-export function monthsOfPeriod(type: PeriodKind, index: number): number[] | null {
-  if (type === "MONTHLY") return Number.isInteger(index) && index >= 1 && index <= 12 ? [index] : null;
+export interface YearMonth {
+  year: number;
+  month: number;
+}
+
+/**
+ * সেশন ডিসেম্বর থেকে নভেম্বর। "সেশন ২০২৪" = ডিসেম্বর ২০২৩ থেকে নভেম্বর ২০২৪।
+ * অর্থাৎ ডিসেম্বর মাস পরের বছরের সেশনে পড়ে।
+ */
+export const SESSION_START_MONTH = 12;
+
+/** কোনো মাস কোন সেশনের */
+export function sessionOf(year: number, month: number): number {
+  return month >= SESSION_START_MONTH ? year + 1 : year;
+}
+
+/** একটি সেশনের ১২টি মাস, ক্রম অনুযায়ী (ডিসেম্বর আগের বছরের) */
+export function sessionMonths(session: number): YearMonth[] {
+  return [
+    { year: session - 1, month: 12 },
+    ...Array.from({ length: 11 }, (_, i) => ({ year: session, month: i + 1 })),
+  ];
+}
+
+/**
+ * সময়কালের মাসগুলো, ক্রম অনুযায়ী।
+ * মাসিক: year = সাল, index = মাস (১–১২)।
+ * ষাণ্মাসিক: year = সেশন, index ১ = ডিসেম্বর–মে, ২ = জুন–নভেম্বর।
+ * বার্ষিক: year = সেশন, index ০ = পুরো সেশন (ডিসেম্বর–নভেম্বর)।
+ */
+export function periodMonths(type: PeriodKind, year: number, index: number): YearMonth[] | null {
+  if (type === "MONTHLY") {
+    return Number.isInteger(index) && index >= 1 && index <= 12 ? [{ year, month: index }] : null;
+  }
+  const all = sessionMonths(year);
   if (type === "HALF_YEARLY") {
-    if (index === 1) return [1, 2, 3, 4, 5, 6];
-    if (index === 2) return [7, 8, 9, 10, 11, 12];
+    if (index === 1) return all.slice(0, 6);
+    if (index === 2) return all.slice(6);
     return null;
   }
-  return index === 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : null;
+  return index === 0 ? all : null;
 }
+
+/** সাল-মাস থেকে তুলনাযোগ্য একক সংখ্যা (ক্রম সাজাতে) */
+export const ymKey = (ym: YearMonth): number => ym.year * 12 + (ym.month - 1);

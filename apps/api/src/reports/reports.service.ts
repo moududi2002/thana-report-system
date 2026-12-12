@@ -26,6 +26,7 @@ import {
   normalizeInput,
   parseNum,
   REPORT_CARRY,
+  sessionOf,
   type CreateReportInput,
   type ListReportsQuery,
   type ReportValues,
@@ -255,7 +256,8 @@ export class ReportsService {
         templateId: template.id,
         year: input.year,
         month: input.month,
-        sessionLabel: input.sessionLabel ?? String(input.year),
+        // সেশন ডিসেম্বর–নভেম্বর: ডিসেম্বর ২০২৩-এর রিপোর্ট "সেশন ২০২৪"-এ পড়ে
+        sessionLabel: input.sessionLabel ?? String(sessionOf(input.year, input.month)),
         data: carried,
         overrides: {},
         previousReportId: previous?.id ?? null,

@@ -1,7 +1,7 @@
 // apps/web/src/app/(app)/branch-reports/[id]/page.tsx
 "use client";
 
-import { periodTypeLabelBn, type BranchReportDto } from "@repo/contracts";
+import { monthNameBn, periodTypeLabelBn, type BranchReportDto } from "@repo/contracts";
 import { Badge, Button, Card, cn, IslamicStar, Spinner } from "@repo/ui";
 import { customExpenseTotal, SECTIONS } from "@repo/validation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -97,7 +97,7 @@ function Inner({ report }: { report: BranchReportDto }) {
                   মোট থানা {toBn(report.thanasTotal)}টি · রিপোর্ট জমা {toBn(report.thanasIncluded)}টি
                 </Badge>
                 <span className="text-brand-900/55">
-                  মাস: {report.months.map((m) => toBn(m)).join(", ")}
+                  মাস: {report.months.map((m) => monthNameBn[m - 1]).join(", ")}
                 </span>
               </div>
             </div>
