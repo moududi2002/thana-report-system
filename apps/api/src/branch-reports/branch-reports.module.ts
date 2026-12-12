@@ -8,5 +8,6 @@ import { BranchReportsService } from "./branch-reports.service";
   imports: [ReportsModule],
   controllers: [BranchReportsController],
   providers: [BranchReportsService],
+  exports: [BranchReportsService],
 })
 export class BranchReportsModule {}

@@ -3,10 +3,12 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } fr
 import { Role } from "@repo/contracts";
 import {
   createReportSchema,
+  createReportsBulkSchema,
   idSchema,
   listReportsQuerySchema,
   saveReportSchema,
   type CreateReportInput,
+  type CreateReportsBulkInput,
   type ListReportsQuery,
   type SaveReportInput,
 } from "@repo/validation";
@@ -25,11 +27,17 @@ export class ReportsController {
     return this.reports.list(user, q);
   }
 
-  // থানার রিপোর্ট তৈরি, সম্পাদনা ও মোছা শুধু থানা অ্যাডমিনের; শাখা শুধু দেখে ও পর্যালোচনা করে
-  @Roles(Role.THANA_ADMIN)
+  // তৈরি ও মোছা: শাখা (মাস ও সাল শাখা ঠিক করে)। লেখা ও জমা: শুধু থানা।
+  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN)
   @Post()
   create(@CurrentUser() user: AuthUser, @Body(new ZodPipe(createReportSchema)) body: CreateReportInput) {
     return this.reports.create(user, body);
+  }
+
+  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN)
+  @Post("bulk")
+  createForAll(@CurrentUser() user: AuthUser, @Body(new ZodPipe(createReportsBulkSchema)) body: CreateReportsBulkInput) {
+    return this.reports.createForAll(user, body);
   }
 
   @Get(":id")
@@ -47,7 +55,7 @@ export class ReportsController {
     return this.reports.save(user, id, body);
   }
 
-  @Roles(Role.THANA_ADMIN)
+  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN)
   @Delete(":id")
   @HttpCode(200)
   remove(@CurrentUser() user: AuthUser, @Param("id", new ZodPipe(idSchema)) id: string) {

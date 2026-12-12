@@ -16,6 +16,7 @@ import {
   expenseExtraValues,
   mergeExpenseItems,
   periodMonths,
+  sessionOf,
   REPORT_FORMULAS,
   SECTIONS,
   type AggOutput,
@@ -26,6 +27,7 @@ import {
   type YearMonth,
   ymKey,
 } from "@repo/validation";
+import type { ExportData } from "@repo/report-export";
 import type { AuthUser } from "../common/types/auth-user";
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -110,6 +112,36 @@ export class BranchReportsService {
     });
     if (!r) throw new NotFoundException("রিপোর্ট পাওয়া যায়নি");
     return r;
+  }
+
+  /** PDF/Excel-এর জন্য: সমষ্টির সংখ্যা + শাখার নিজের লেখা পেজ ৮ ও ৯ */
+  async exportData(actor: AuthUser, id: string): Promise<ExportData> {
+    const r = this.toDto(await this.load(actor, id));
+    const branch = await this.prisma.branch.findUniqueOrThrow({ where: { id: actor.branchId } });
+    const extras = r.extras ?? { tripEntries: [], lists: {} };
+    const ids = [...new Set(extras.tripEntries.flatMap((t) => [t.roleId, t.purposeId]))];
+    const options = ids.length ? await this.prisma.tripOption.findMany({ where: { id: { in: ids } } }) : [];
+    const label = new Map<string, string>(options.map((o) => [o.id, o.label]));
+    const session =
+      r.periodType === PeriodType.MONTHLY ? sessionOf(r.year, r.periodIndex) : r.year;
+    return {
+      unitName: branch.name,
+      isBranch: true,
+      periodType: r.periodType,
+      year: r.year,
+      periodIndex: r.periodIndex,
+      sessionLabel: String(session),
+      values: { ...r.inputs, ...r.values, ...extras.lists },
+      expenseItems: r.expenseItems,
+      staffEntries: r.staffEntries,
+      tripEntries: extras.tripEntries.map((t) => ({
+        role: label.get(t.roleId) ?? "",
+        purpose: label.get(t.purposeId) ?? "",
+        days: t.days,
+        times: t.times,
+      })),
+      thanaCount: { total: r.thanasTotal, included: r.thanasIncluded },
+    };
   }
 
   async get(actor: AuthUser, id: string): Promise<BranchReportDto> {

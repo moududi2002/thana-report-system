@@ -161,3 +161,10 @@ export interface BranchReportDto extends BranchReportSummaryDto {
   extras: BranchExtrasDto | null;
   generatedBy: string;
 }
+
+/** সব থানার জন্য একসাথে রিপোর্ট তৈরির ফল */
+export interface CreateReportsResultDto {
+  created: ReportSummaryDto[];
+  /** যেসব থানার এই মাসের রিপোর্ট আগেই ছিল */
+  skipped: { id: string; code: number; name: string }[];
+}

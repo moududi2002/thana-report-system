@@ -16,6 +16,7 @@ import { TripEntriesCard } from "@/components/report/trip-entries-card";
 import { useReportEditor, type SaveState } from "@/components/report/use-report-editor";
 import { toBn } from "@/lib/bn";
 import { useMe, useReport } from "@/lib/queries";
+import { ExportButtons } from "@/components/export-buttons";
 import { WorkflowBar } from "@/components/report/workflow-bar";
 import { fmtDateTime } from "@/lib/datetime";
 
@@ -104,7 +105,10 @@ export default function ReportEditorPage() {
               </Button>
             </div>
           ) : null}
-          <WorkflowBar report={report} saveAndWait={editor.saveAndWait} />
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportButtons path={`/reports/${report.id}/export`} />
+            <WorkflowBar report={report} saveAndWait={editor.saveAndWait} />
+          </div>
         </div>
 
         {report.lastReview &&

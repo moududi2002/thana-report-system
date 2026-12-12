@@ -1,15 +1,18 @@
 // apps/web/src/app/(app)/reports/page.tsx
 "use client";
 
-import { monthNameBn, ReportStatus, reportStatusLabelBn, Role } from "@repo/contracts";
-import { Badge, Button, Card, Select } from "@repo/ui";
+import { monthNameBn, ReportStatus, reportStatusLabelBn, Role, type ReportSummaryDto } from "@repo/contracts";
+import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Select } from "@repo/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
-import { LuChevronRight, LuPlus } from "react-icons/lu";
+import { LuChevronRight, LuPlus, LuTrash2 } from "react-icons/lu";
+import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { NewReportDialog } from "@/components/report/new-report-dialog";
+import { api, ApiError } from "@/lib/api";
 import { toBn } from "@/lib/bn";
 import { useMe, useReports } from "@/lib/queries";
 
@@ -28,15 +31,38 @@ export default function ReportsPage() {
   const [open, setOpen] = useState(false);
   const { data, isPending } = useReports({ year: year ? Number(year) : undefined, status: status || undefined });
 
+  const queryClient = useQueryClient();
+  const [toDelete, setToDelete] = useState<ReportSummaryDto | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const thisYear = new Date().getFullYear();
-  // রিপোর্ট তৈরি শুধু থানা অ্যাডমিন করে; শাখা শুধু দেখে ও পর্যালোচনা করে
-  const canCreate = me?.role === Role.THANA_ADMIN;
+  // রিপোর্ট তৈরি (মাস-সাল ঠিক করা) ও খসড়া মোছা শাখার কাজ; থানা শুধু তথ্য দেয় ও জমা দেয়
+  const canCreate = me?.role === Role.SUPER_ADMIN || me?.role === Role.BRANCH_ADMIN;
+
+  async function remove() {
+    if (!toDelete) return;
+    setDeleting(true);
+    try {
+      await api(`/reports/${toDelete.id}`, { method: "DELETE" });
+      await queryClient.invalidateQueries({ queryKey: ["reports"] });
+      toast.success("খসড়া রিপোর্ট মুছে ফেলা হয়েছে");
+      setToDelete(null);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "মোছা যায়নি");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <>
       <PageHeader
         title="মাসিক রিপোর্ট"
-        description={canCreate ? "থানার মাসিক রিপোর্ট তৈরি, সম্পাদনা ও জমা দিন" : "থানাগুলোর মাসিক রিপোর্ট দেখুন; জমা পড়া রিপোর্ট অনুমোদন পাতা থেকে পর্যালোচনা করুন"}
+        description={
+          canCreate
+            ? "থানার জন্য মাসের রিপোর্ট তৈরি করুন; থানা তথ্য দিয়ে জমা দিলে অনুমোদন পাতা থেকে পর্যালোচনা করুন"
+            : "শাখার তৈরি করা রিপোর্টে তথ্য দিন ও জমা দিন"
+        }
         actions={
           canCreate ? (
             <Button onClick={() => setOpen(true)}>
@@ -70,7 +96,7 @@ export default function ReportsPage() {
       ) : !data || data.length === 0 ? (
         <EmptyState
           title="কোনো রিপোর্ট নেই"
-          description={canCreate ? "নতুন রিপোর্ট তৈরি করে শুরু করুন।" : "থানা রিপোর্ট তৈরি করলে এখানে দেখা যাবে।"}
+          description={canCreate ? "থানার জন্য নতুন রিপোর্ট তৈরি করে শুরু করুন।" : "শাখা এই মাসের রিপোর্ট তৈরি করলে এখানে দেখা যাবে।"}
           action={canCreate ? <Button onClick={() => setOpen(true)}><LuPlus className="size-4" /> নতুন রিপোর্ট</Button> : undefined}
         />
       ) : (
@@ -94,6 +120,20 @@ export default function ReportsPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Badge tone={statusTone[r.status]}>{reportStatusLabelBn[r.status]}</Badge>
+                    {canCreate && r.status === ReportStatus.DRAFT ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setToDelete(r);
+                        }}
+                        className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"
+                        aria-label="খসড়া মুছুন"
+                        title="খসড়া মুছুন"
+                      >
+                        <LuTrash2 className="size-4" />
+                      </button>
+                    ) : null}
                     <LuChevronRight className="size-5 text-brand-700" />
                   </div>
                 </Card>
@@ -104,6 +144,22 @@ export default function ReportsPage() {
       )}
 
       {open ? <NewReportDialog open onOpenChange={setOpen} /> : null}
+
+      <Dialog open={toDelete !== null} onOpenChange={(v) => !v && setToDelete(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>খসড়া রিপোর্ট মুছবেন?</DialogTitle>
+            <DialogDescription>
+              {toDelete ? `${toDelete.thana.name} · ${monthNameBn[toDelete.month - 1]} ${toBn(toDelete.year)}` : ""} —
+              থানার দেওয়া তথ্যসহ খসড়াটি মুছে যাবে, ফেরত আনা যাবে না।
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setToDelete(null)}>বাতিল</Button>
+            <Button variant="danger" loading={deleting} onClick={remove}>মুছুন</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
