@@ -7,7 +7,7 @@ import { LuPencil, LuRotateCcw } from "react-icons/lu";
 import { toBn, toEn } from "@/lib/bn";
 
 /** শুধু অঙ্ক, দশমিক বিন্দু ও মাইনাস রাখে (বাংলা অঙ্ক ইংরেজিতে বদলে) */
-const sanitize = (raw: string) => toEn(raw).replace(/[^0-9.\-]/g, "");
+const sanitize = (raw: string) => toEn(raw).replace(/[^0-9.-]/g, "");
 
 interface Props {
   label?: string;

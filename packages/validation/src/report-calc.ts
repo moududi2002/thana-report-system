@@ -88,21 +88,24 @@ export function calculate(params: {
     if (typeof e === "string") return evalRef(e);
 
     const a = e.args.map(evalExpr);
+    // noUncheckedIndexedAccess: অনুপস্থিত আর্গুমেন্ট খালি (null) ধরা হয়
+    const x = a[0] ?? null;
+    const y = a[1] ?? null;
     switch (e.op) {
       case "add": {
         const present = a.filter((x): x is number => x !== null);
         return present.length ? present.reduce((s, x) => s + x, 0) : null;
       }
       case "sub":
-        return a[0] === null && a[1] === null ? null : (a[0] ?? 0) - (a[1] ?? 0);
+        return x === null && y === null ? null : (x ?? 0) - (y ?? 0);
       case "mul":
-        return a[0] === null || a[1] === null ? null : a[0] * a[1];
+        return x === null || y === null ? null : x * y;
       case "div":
-        return a[0] === null || !a[1] ? null : a[0] / a[1];
+        return x === null || !y ? null : x / y;
       case "pct":
-        return a[0] === null || !a[1] ? null : (a[0] / a[1]) * 100;
+        return x === null || !y ? null : (x / y) * 100;
       case "max0":
-        return a[0] === null ? null : Math.max(a[0], 0);
+        return x === null ? null : Math.max(x, 0);
     }
   };
 
