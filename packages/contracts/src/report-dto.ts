@@ -1,5 +1,5 @@
 // packages/contracts/src/report-dto.ts
-import type { ReportEvent, ReportStatus, TripOptionKind, WorkflowAction } from "./enums";
+import type { PeriodType, ReportEvent, ReportStatus, TripOptionKind, WorkflowAction } from "./enums";
 
 export interface ReportSummaryDto {
   id: string;
@@ -106,4 +106,58 @@ export interface ReportDto extends ReportSummaryDto {
   /** বর্তমান ব্যবহারকারী এখন যেসব কাজ করতে পারে */
   actions: WorkflowAction[];
   editable: boolean;
+}
+
+/** অনুমোদনের মুহূর্তের অপরিবর্তনীয় snapshot-এর বিষয়বস্তু (সমষ্টি ও export এখান থেকে পড়ে) */
+export interface ReportSnapshotContent {
+  schema: number;
+  status: string;
+  revision: number;
+  note: string | null;
+  report: {
+    thanaId: string;
+    thanaCode: number;
+    thanaName: string;
+    year: number;
+    month: number;
+    sessionLabel: string;
+  };
+  inputs: Record<string, string>;
+  overrides: Record<string, string>;
+  values: Record<string, string>;
+  expenseItems: ExpenseItemDto[];
+  staffEntries: StaffEntryDto[];
+  tripEntries: TripEntryDto[];
+}
+
+/** শাখার নিজের লেখা অংশ (পেজ ৮ সফর ও পেজ ৯ মন্তব্য) */
+export interface BranchExtrasDto {
+  tripEntries: { roleId: string; purposeId: string; days: number; times: number }[];
+  /** কী ("9:9" ইত্যাদি) → বহু-লাইন লেখা */
+  lists: Record<string, string>;
+}
+
+export interface BranchReportSummaryDto {
+  id: string;
+  periodType: PeriodType;
+  year: number;
+  /** মাসিক: মাস (১–১২); ষাণ্মাসিক: ১/২; বার্ষিক: ০ */
+  periodIndex: number;
+  thanasTotal: number;
+  thanasIncluded: number;
+  generatedAt: string;
+}
+
+export interface BranchReportDto extends BranchReportSummaryDto {
+  /** যে মাসগুলোর অনুমোদিত তথ্য পাওয়া গেছে */
+  months: number[];
+  /** এই সময়ে যাদের অনুমোদিত রিপোর্ট নেই */
+  missingThanas: { id: string; code: number; name: string }[];
+  inputs: Record<string, string>;
+  overrides: Record<string, string>;
+  values: Record<string, string>;
+  expenseItems: ExpenseItemDto[];
+  staffEntries: StaffEntryDto[];
+  extras: BranchExtrasDto | null;
+  generatedBy: string;
 }

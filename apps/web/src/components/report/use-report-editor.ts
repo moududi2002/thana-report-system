@@ -10,7 +10,7 @@ import { api, ApiError } from "@/lib/api";
 export type SaveState = "saved" | "dirty" | "saving" | "error";
 
 /** ফর্মে ব্যবহৃত কর্মী সারি (থানা কোড কেবল দেখানোর জন্য, পাঠানো হয় না) */
-export type StaffForm = Omit<StaffEntryDto, "thanaCode">;
+export type StaffForm = Omit<StaffEntryDto, "thanaCode"> & { thanaCode?: number };
 /** ফর্মে ব্যবহৃত সফরের সারি; অপশন বাছা না হলে আইডি ফাঁকা */
 export type TripForm = Pick<TripEntryDto, "roleId" | "purposeId" | "days" | "times">;
 

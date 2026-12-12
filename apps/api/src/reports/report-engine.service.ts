@@ -40,4 +40,14 @@ export class ReportEngineService {
     if (!cell) return { ok: false, value: raw, error: "অজানা ঘর" };
     return normalizeInput(cell.valueType ?? "int", raw, cell.decimals ?? 0);
   }
+
+  private numericKeys?: string[];
+
+  /** শাখা-সমষ্টির জন্য: সংখ্যাভিত্তিক ইনপুট ঘরের কী (সূত্র-ঘর বাদে) */
+  numericInputKeys(): string[] {
+    this.numericKeys ??= [...this.inputs.values()]
+      .filter((c) => ["int", "decimal", "percent"].includes(c.valueType ?? "int") && !(c.key in REPORT_FORMULAS))
+      .map((c) => c.key);
+    return this.numericKeys;
+  }
 }

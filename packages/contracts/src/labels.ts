@@ -1,5 +1,5 @@
 // packages/contracts/src/labels.ts
-import type { ReportEvent, ReportStatus, Role, WorkflowAction } from "./enums";
+import type { PeriodType, ReportEvent, ReportStatus, Role, WorkflowAction } from "./enums";
 
 export const roleLabelBn: Record<Role, string> = {
   SUPER_ADMIN: "সুপার অ্যাডমিন",
@@ -36,3 +36,9 @@ export const monthNameBn = [
   "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
   "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
 ] as const;
+
+export const periodTypeLabelBn: Record<PeriodType, string> = {
+  MONTHLY: "মাসিক",
+  HALF_YEARLY: "ষাণ্মাসিক",
+  YEARLY: "বার্ষিক",
+};

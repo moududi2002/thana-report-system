@@ -10,7 +10,7 @@ import { ReportField } from "./report-field";
 
 const MAX_ROWS = 300;
 
-type TextField = Exclude<keyof StaffForm, "name" | "bloodGroup" | "workerSince">;
+type TextField = Exclude<keyof StaffForm, "name" | "bloodGroup" | "workerSince" | "thanaCode">;
 
 const FIELDS: { key: TextField; label: string }[] = [
   { key: "instCategory", label: "প্রতিষ্ঠানের ধরন › ক্যাটাগরি" },
@@ -76,7 +76,7 @@ export function StaffEntriesCard({
                 />
               </div>
               <span className="hidden shrink-0 rounded-lg bg-brand-50 px-2.5 py-2 text-xs text-brand-800 sm:block">
-                থানা কোড {toBn(thanaCode)}
+                থানা কোড {toBn(it.thanaCode ?? thanaCode)}
               </span>
               {!readOnly ? (
                 <Button

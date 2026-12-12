@@ -6,6 +6,7 @@ import {
   LuCalendarClock,
   LuClipboardCheck,
   LuFileText,
+  LuLayers,
   LuLayoutDashboard,
   LuUsers,
 } from "react-icons/lu";
@@ -24,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "ড্যাশবোর্ড", icon: LuLayoutDashboard },
   { href: "/reports", label: "মাসিক রিপোর্ট", icon: LuFileText },
   { href: "/approvals", label: "অনুমোদন", icon: LuClipboardCheck, roles: ADMINS },
+  { href: "/branch-reports", label: "শাখার রিপোর্ট", icon: LuLayers, roles: ADMINS },
   { href: "/deadlines", label: "সময়সীমা", icon: LuCalendarClock, roles: ADMINS },
   { href: "/thanas", label: "থানা সমূহ", icon: LuBuilding2, roles: ADMINS },
   { href: "/users", label: "ইউজার", icon: LuUsers, roles: ADMINS },

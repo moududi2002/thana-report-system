@@ -2,6 +2,8 @@
 "use client";
 
 import type {
+  BranchReportDto,
+  BranchReportSummaryDto,
   MeDto,
   ReportDeadlineDto,
   ReportDto,
@@ -80,4 +82,24 @@ export const useDeadlines = (year: number) =>
   useQuery({
     queryKey: ["deadlines", year],
     queryFn: () => api<ReportDeadlineDto[]>(`/deadlines?year=${year}`),
+  });
+
+export const useBranchReports = (filters: { year?: number; periodType?: string }) =>
+  useQuery({
+    queryKey: ["branch-reports", filters],
+    queryFn: () => {
+      const p = new URLSearchParams();
+      if (filters.year) p.set("year", String(filters.year));
+      if (filters.periodType) p.set("periodType", filters.periodType);
+      const qs = p.toString();
+      return api<BranchReportSummaryDto[]>(`/branch-reports${qs ? `?${qs}` : ""}`);
+    },
+  });
+
+export const useBranchReport = (id: string) =>
+  useQuery({
+    queryKey: ["branch-report", id],
+    queryFn: () => api<BranchReportDto>(`/branch-reports/${id}`),
+    staleTime: Infinity,
+    refetchOnMount: "always",
   });
