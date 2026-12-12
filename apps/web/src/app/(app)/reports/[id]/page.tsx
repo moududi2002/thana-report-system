@@ -15,7 +15,7 @@ import { StaffEntriesCard } from "@/components/report/staff-entries-card";
 import { TripEntriesCard } from "@/components/report/trip-entries-card";
 import { useReportEditor, type SaveState } from "@/components/report/use-report-editor";
 import { toBn } from "@/lib/bn";
-import { useReport } from "@/lib/queries";
+import { useMe, useReport } from "@/lib/queries";
 import { WorkflowBar } from "@/components/report/workflow-bar";
 import { fmtDateTime } from "@/lib/datetime";
 
@@ -29,6 +29,7 @@ const SAVE_LABEL: Record<SaveState, string> = {
 export default function ReportEditorPage() {
   const { id } = useParams<{ id: string }>();
   const { data: report, isPending, error } = useReport(id);
+  const { data: me } = useMe();
   const editor = useReportEditor(report);
   const [sectionId, setSectionId] = useState(SECTIONS[0]!.id);
 
@@ -117,6 +118,19 @@ export default function ReportEditorPage() {
               <p className="mt-1 whitespace-pre-wrap text-brand-900">{report.lastReview.note}</p>
             ) : null}
           </div>
+        ) : null}
+
+        {readOnly ? (
+          <p className="mt-3 flex items-start gap-2 rounded-xl border border-brand-100 bg-brand-50 px-4 py-2.5 text-sm text-brand-900/75">
+            <LuLock className="mt-0.5 size-4 shrink-0 text-brand-700" />
+            {me && me.role !== "THANA_ADMIN"
+              ? "শাখা থানার রিপোর্টে লিখতে বা জমা দিতে পারে না; শুধু দেখে ও পর্যালোচনা করে।"
+              : report.status === "SUBMITTED"
+                ? "রিপোর্ট জমা দেওয়া হয়েছে। শাখার পর্যালোচনা শেষ না হওয়া পর্যন্ত সম্পাদনা বন্ধ।"
+                : report.status === "APPROVED"
+                  ? "রিপোর্ট অনুমোদিত হয়েছে, তাই আর সম্পাদনা করা যাবে না।"
+                  : "এই রিপোর্ট এখন সম্পাদনা করা যাবে না।"}
+          </p>
         ) : null}
 
         {(() => {

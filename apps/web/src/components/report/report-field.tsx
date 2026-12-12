@@ -43,7 +43,7 @@ export function ReportField({
         onChange={(e) => onChange(e.target.value)}
         className={cn(
           base,
-          "min-w-36 border-brand-200 bg-white text-left text-brand-950 placeholder:text-brand-900/35 read-only:bg-brand-50/60",
+          "min-w-36 border-brand-200 bg-white text-left text-brand-950 placeholder:text-brand-900/35 read-only:cursor-default read-only:border-transparent read-only:bg-brand-50 read-only:focus:ring-0",
           invalid && "border-rose-400 ring-2 ring-rose-200",
         )}
       />
@@ -60,7 +60,7 @@ export function ReportField({
         onChange={(e) => onChange(sanitize(e.target.value))}
         className={cn(
           base,
-          "border-brand-200 bg-white text-center text-brand-950 read-only:bg-brand-50/60",
+          "border-brand-200 bg-white text-center text-brand-950 read-only:cursor-default read-only:border-transparent read-only:bg-brand-50 read-only:focus:ring-0",
           invalid && "border-rose-400 ring-2 ring-rose-200",
         )}
       />

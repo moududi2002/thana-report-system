@@ -90,7 +90,7 @@ export default function DeadlinesPage() {
     <RoleGate roles={[Role.SUPER_ADMIN, Role.BRANCH_ADMIN]}>
       <PageHeader
         title="জমা ও সংশোধনের সময়সীমা"
-        description="থানা অ্যাডমিন সময়ের পরে জমা দিতে পারবে না; শাখা অ্যাডমিন তাদের পক্ষে দিতে পারবে"
+        description="সময় পেরোলে থানা জমা দিতে পারবে না; দরকার হলে এখান থেকে সময় বাড়ান"
       />
 
       <div className="mb-5 max-w-40">

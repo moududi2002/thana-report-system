@@ -29,13 +29,14 @@ export default function ReportsPage() {
   const { data, isPending } = useReports({ year: year ? Number(year) : undefined, status: status || undefined });
 
   const thisYear = new Date().getFullYear();
-  const canCreate = me && me.role !== Role.VIEWER;
+  // রিপোর্ট তৈরি শুধু থানা অ্যাডমিন করে; শাখা শুধু দেখে ও পর্যালোচনা করে
+  const canCreate = me?.role === Role.THANA_ADMIN;
 
   return (
     <>
       <PageHeader
         title="মাসিক রিপোর্ট"
-        description="থানার মাসিক রিপোর্ট তৈরি, সম্পাদনা ও অবস্থা দেখুন"
+        description={canCreate ? "থানার মাসিক রিপোর্ট তৈরি, সম্পাদনা ও জমা দিন" : "থানাগুলোর মাসিক রিপোর্ট দেখুন; জমা পড়া রিপোর্ট অনুমোদন পাতা থেকে পর্যালোচনা করুন"}
         actions={
           canCreate ? (
             <Button onClick={() => setOpen(true)}>
@@ -69,7 +70,7 @@ export default function ReportsPage() {
       ) : !data || data.length === 0 ? (
         <EmptyState
           title="কোনো রিপোর্ট নেই"
-          description="নতুন রিপোর্ট তৈরি করে শুরু করুন।"
+          description={canCreate ? "নতুন রিপোর্ট তৈরি করে শুরু করুন।" : "থানা রিপোর্ট তৈরি করলে এখানে দেখা যাবে।"}
           action={canCreate ? <Button onClick={() => setOpen(true)}><LuPlus className="size-4" /> নতুন রিপোর্ট</Button> : undefined}
         />
       ) : (

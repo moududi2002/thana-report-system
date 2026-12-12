@@ -17,7 +17,8 @@ export class ReportWorkflowController {
     private readonly reports: ReportsService,
   ) {}
 
-  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN, Role.THANA_ADMIN)
+  // জমা শুধু থানা দেয়; শাখা জমা নেয় (review/reopen)
+  @Roles(Role.THANA_ADMIN)
   @Post(":id/submit")
   @HttpCode(200)
   submit(@CurrentUser() user: AuthUser, @Param("id", new ZodPipe(idSchema)) id: string, @Req() req: Request) {
