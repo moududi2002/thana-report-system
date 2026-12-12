@@ -1,13 +1,14 @@
 // apps/web/src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
-import { Amiri, Noto_Sans_Bengali } from "next/font/google";
+import { Amiri } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const bn = Noto_Sans_Bengali({
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
+/** মূল বাংলা ফন্ট: SolaimanLipi (shibir.org.bd-এর মতো) */
+const bn = localFont({
+  src: "./fonts/SolaimanLipi.ttf",
   variable: "--font-bn",
   display: "swap",
 });
@@ -27,7 +28,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f4c39",
+  viewportFit: "cover",
+  themeColor: "#114575",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -115,7 +115,7 @@ function Inner({ report }: { report: BranchReportDto }) {
         </div>
 
         {report.missingThanas.length > 0 ? (
-          <div className="mt-3 flex gap-2 rounded-xl border border-gold-500/50 bg-gold-300/20 px-4 py-2.5 text-sm text-gold-700">
+          <div className="mt-3 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
             <LuTriangleAlert className="mt-0.5 size-4 shrink-0" />
             <p>
               অনুমোদিত রিপোর্ট নেই (হিসাবে ধরা হয়নি):{" "}

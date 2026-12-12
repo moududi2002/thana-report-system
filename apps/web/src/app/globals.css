@@ -2,31 +2,43 @@
 @import "tailwindcss";
 @source "../../../../packages/ui/src";
 
+/*
+ * রং-ব্যবস্থা (shibir.org.bd ও লোগোর সাথে মিলিয়ে):
+ *   brand  = নেভি নীল (মূল রং, #114575)
+ *   gold   = আকাশি নীল অ্যাকসেন্ট (লোগোর #00B3F1) — পুরোনো নামটাই রাখা হয়েছে যাতে সব কম্পোনেন্ট একসাথে বদলায়
+ *   ivory  = হালকা নীলাভ সাদা পটভূমি
+ *   crimson= লোগোর লাল (#C1212C), শুধু ছোট অলংকরণে
+ *   সতর্কবার্তার জন্য Tailwind-এর amber, ত্রুটির জন্য rose
+ */
 @theme {
   --font-sans: var(--font-bn), "Noto Sans Bengali", system-ui, sans-serif;
   --font-arabic: var(--font-amiri), "Amiri", serif;
 
-  --color-brand-50: #ecf8f2;
-  --color-brand-100: #d2efe1;
-  --color-brand-200: #a6dfc4;
-  --color-brand-300: #6fc9a2;
-  --color-brand-400: #3aae80;
-  --color-brand-500: #1f9468;
-  --color-brand-600: #137654;
-  --color-brand-700: #105e45;
-  --color-brand-800: #0f4c39;
-  --color-brand-900: #0d3e30;
-  --color-brand-950: #06231b;
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebfb;
+  --color-brand-200: #b3d4f2;
+  --color-brand-300: #82b5e3;
+  --color-brand-400: #4f90cc;
+  --color-brand-500: #2b70ae;
+  --color-brand-600: #1b5a93;
+  --color-brand-700: #114575;
+  --color-brand-800: #0d3a65;
+  --color-brand-900: #082f54;
+  --color-brand-950: #051d36;
 
-  --color-gold-300: #e8cf86;
-  --color-gold-400: #dcb95a;
-  --color-gold-500: #c9a23a;
-  --color-gold-600: #a98228;
-  --color-gold-700: #86651f;
+  --color-gold-300: #8ddcf8;
+  --color-gold-400: #38c4f4;
+  --color-gold-500: #00b3f1;
+  --color-gold-600: #0093c8;
+  --color-gold-700: #00729c;
 
-  --color-ivory-50: #fdfbf6;
-  --color-ivory-100: #f8f3e7;
-  --color-ivory-200: #efe6d0;
+  --color-ivory-50: #f5f9ff;
+  --color-ivory-100: #eef6ff;
+  --color-ivory-200: #e0f2fe;
+
+  --color-crimson-400: #e93e3f;
+  --color-crimson-500: #c1212c;
+  --color-crimson-600: #a51b25;
 
   --animate-fade-in: fade-in 0.2s ease-out both;
   --animate-fade-out: fade-out 0.15s ease-in both;
@@ -59,8 +71,8 @@
   body {
     @apply bg-ivory-50 font-sans text-brand-950 antialiased;
     background-image:
-      radial-gradient(1200px 500px at 100% -10%, rgb(201 162 58 / 0.12), transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, rgb(31 148 104 / 0.1), transparent 60%);
+      radial-gradient(1100px 480px at 100% -10%, rgb(0 179 241 / 0.1), transparent 60%),
+      radial-gradient(900px 480px at -10% 110%, rgb(17 69 117 / 0.08), transparent 60%);
     background-attachment: fixed;
   }
   ::selection {
@@ -72,12 +84,20 @@
 @layer components {
   /* জ্যামিতিক ইসলামি প্যাটার্ন (৮-কোণা তারা) */
   .bg-islamic {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e8cf86' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3Cg stroke='%23e8cf86' stroke-width='.6' opacity='.6'%3E%3Cpath d='M0 0L20 20M80 0L60 20M0 80L20 60M80 80L60 60'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%238ddcf8' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3Cg stroke='%238ddcf8' stroke-width='.6' opacity='.6'%3E%3Cpath d='M0 0L20 20M80 0L60 20M0 80L20 60M80 80L60 60'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 80px 80px;
   }
   /* মিহরাব আর্চ আকৃতি */
   .arch {
     border-top-left-radius: 9999px;
     border-top-right-radius: 9999px;
+  }
+  /* নেভি প্যানেল (সাইডবার, হিরো, লগইন) */
+  .bg-navy {
+    background-image: linear-gradient(160deg, var(--color-brand-700) 0%, var(--color-brand-900) 55%, var(--color-brand-950) 100%);
+  }
+  /* মোবাইলের নিচের নেভিগেশনের নিচে নিরাপদ ফাঁকা জায়গা */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

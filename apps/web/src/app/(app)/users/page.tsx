@@ -18,7 +18,7 @@ type DialogState =
   | { kind: "form"; user?: UserDto }
   | { kind: "reset"; user: UserDto };
 
-const roleTone = { SUPER_ADMIN: "gold", BRANCH_ADMIN: "gold", THANA_ADMIN: "green", VIEWER: "gray" } as const;
+const roleTone = { SUPER_ADMIN: "gold", BRANCH_ADMIN: "gold", THANA_ADMIN: "blue", VIEWER: "gray" } as const;
 
 export default function UsersPage() {
   const { data: me } = useMe();
