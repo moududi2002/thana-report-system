@@ -108,8 +108,8 @@ export default function ReportEditorPage() {
 
         {report.lastReview &&
         (report.status === "REVISION_REQUESTED" || report.status === "REJECTED") ? (
-          <div className="mt-3 rounded-xl border border-gold-500/50 bg-gold-300/20 px-4 py-3 text-sm">
-            <p className="font-semibold text-gold-700">
+          <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
+            <p className="font-semibold text-amber-800">
               {report.status === "REJECTED" ? "রিপোর্ট বাতিল করা হয়েছে" : "সংশোধনের অনুরোধ"} — {report.lastReview.by}
               <span className="ml-2 text-xs font-normal">{fmtDateTime(report.lastReview.createdAt)}</span>
             </p>

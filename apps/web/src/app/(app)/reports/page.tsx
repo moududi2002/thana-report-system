@@ -16,7 +16,7 @@ import { useMe, useReports } from "@/lib/queries";
 const statusTone = {
   DRAFT: "gray",
   SUBMITTED: "gold",
-  REVISION_REQUESTED: "red",
+  REVISION_REQUESTED: "amber",
   REJECTED: "red",
   APPROVED: "green",
 } as const;

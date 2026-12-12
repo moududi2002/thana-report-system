@@ -2,7 +2,7 @@
 "use client";
 
 import type { MeDto } from "@repo/contracts";
-import { Button, Field, Input, IslamicStar, Ornament } from "@repo/ui";
+import { Button, Field, Input, IslamicStar } from "@repo/ui";
 import { loginSchema } from "@repo/validation";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { LuEye, LuEyeOff, LuFileText, LuLock, LuShieldCheck, LuUser, LuUsers } from "react-icons/lu";
 import { toast } from "sonner";
+import { BrandLogo } from "@/components/brand-logo";
+import { Wave } from "@/components/wave";
 import { api, ApiError } from "@/lib/api";
 import { toFieldErrors } from "@/lib/forms";
 
@@ -56,20 +58,40 @@ export function LoginView() {
   }
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      {/* বাম প্যানেল: শুধু বড় স্ক্রিনে */}
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950 text-ivory-50 lg:block">
-        <div className="bg-islamic absolute inset-0 opacity-[0.07]" />
+    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      {/* বাম প্যানেল (বড় স্ক্রিন) / উপরের ব্যানার (মোবাইল) */}
+      <section className="bg-navy relative overflow-hidden text-ivory-50">
+        <div className="bg-islamic absolute inset-0 opacity-[0.06]" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-500 via-gold-400 to-crimson-500" />
         <motion.div
-          className="absolute -right-40 -top-40 text-gold-400/15"
+          className="absolute -right-40 -top-40 hidden text-gold-400/10 lg:block"
           animate={{ rotate: 360 }}
           transition={{ duration: 160, repeat: Infinity, ease: "linear" }}
         >
           <IslamicStar className="size-[34rem]" />
         </motion.div>
-        <div className="relative flex h-full flex-col justify-between p-12">
+
+        {/* মোবাইল ব্যানার */}
+        <div className="relative px-6 pb-16 pt-10 text-center lg:hidden">
+          <motion.span
+            className="mx-auto grid size-20 place-items-center rounded-3xl bg-white shadow-xl"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+          >
+            <BrandLogo className="size-14" priority />
+          </motion.span>
+          <h1 className="mt-4 text-2xl font-bold">থানা রিপোর্ট ব্যবস্থাপনা</h1>
+          <p className="mt-1 text-sm text-gold-300">শাখা ও থানার মাসিক রিপোর্ট</p>
+        </div>
+        <Wave className="absolute inset-x-0 bottom-0 text-ivory-50 lg:hidden" />
+
+        {/* ডেস্কটপ প্যানেল */}
+        <div className="relative hidden h-full flex-col justify-between p-12 lg:flex">
           <div className="flex items-center gap-3">
-            <IslamicStar className="size-8 text-gold-400" />
+            <span className="grid size-14 place-items-center rounded-2xl bg-white shadow-lg shadow-black/20">
+              <BrandLogo className="size-10" priority />
+            </span>
             <span className="text-lg font-semibold tracking-wide">থানা রিপোর্ট ব্যবস্থাপনা</span>
           </div>
 
@@ -81,13 +103,17 @@ export function LoginView() {
             <p className="font-arabic text-4xl leading-relaxed text-gold-300" dir="rtl">
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
-            <Ornament className="my-6 max-w-xs" />
-            <h1 className="text-4xl font-bold leading-tight">
+            <div className="my-6 flex max-w-xs items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold-400/70" />
+              <IslamicStar className="size-4 text-gold-400" />
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold-400/70" />
+            </div>
+            <h1 className="text-4xl font-bold leading-tight xl:text-5xl">
               শাখা ও থানার রিপোর্ট,
               <br />
-              এক জায়গায় গোছানো
+              <span className="text-gold-400">এক জায়গায় গোছানো</span>
             </h1>
-            <ul className="mt-8 space-y-4">
+            <ul className="mt-9 space-y-4">
               {FEATURES.map(({ icon: Icon, text }, i) => (
                 <motion.li
                   key={text}
@@ -96,7 +122,7 @@ export function LoginView() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.35 + i * 0.12 }}
                 >
-                  <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-gold-300">
+                  <span className="grid size-10 place-items-center rounded-xl bg-white/10 text-gold-400 ring-1 ring-white/10">
                     <Icon className="size-5" />
                   </span>
                   {text}
@@ -110,25 +136,17 @@ export function LoginView() {
       </section>
 
       {/* ডান প্যানেল: ফর্ম */}
-      <section className="relative flex items-center justify-center px-4 py-10">
-        <div className="bg-islamic pointer-events-none absolute inset-0 opacity-[0.05] lg:hidden" />
+      <section className="relative -mt-6 flex items-start justify-center px-4 pb-10 lg:mt-0 lg:items-center lg:py-10">
         <motion.div
           className="relative w-full max-w-md"
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <div className="mb-6 text-center lg:hidden">
-            <IslamicStar className="mx-auto size-10 text-gold-500" />
-            <p className="font-arabic mt-2 text-2xl text-brand-800" dir="rtl">
-              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-gold-500/30 bg-white/90 p-6 shadow-[0_20px_60px_-20px_rgba(15,76,57,.35)] backdrop-blur sm:p-8">
-            <h2 className="text-2xl font-bold text-brand-900">স্বাগতম</h2>
+          <div className="rounded-3xl border border-brand-100 bg-white p-6 shadow-[0_24px_60px_-24px_rgba(8,47,84,.4)] sm:p-8">
+            <h2 className="text-2xl font-bold text-brand-900">আসসালামু আলাইকুম</h2>
             <p className="mt-1 text-sm text-brand-900/60">চালিয়ে যেতে আপনার অ্যাকাউন্টে লগইন করুন</p>
-            <Ornament className="my-5" />
+            <div className="my-5 h-1 w-14 rounded-full bg-gradient-to-r from-gold-500 to-brand-700" />
 
             <form onSubmit={onSubmit} className="space-y-4" noValidate>
               <Field label="ইউজারনেম" error={errors.username}>
@@ -174,6 +192,7 @@ export function LoginView() {
               </Button>
             </form>
           </div>
+          <p className="mt-5 text-center text-xs text-brand-900/45 lg:hidden">© থানা রিপোর্ট ব্যবস্থাপনা সিস্টেম</p>
         </motion.div>
       </section>
     </main>

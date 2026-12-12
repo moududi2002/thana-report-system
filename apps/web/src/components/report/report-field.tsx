@@ -84,7 +84,7 @@ export function ReportField({
           if (e.key === "Enter") e.currentTarget.blur();
           if (e.key === "Escape") setEditing(false);
         }}
-        className={cn(base, "border-gold-500 bg-gold-300/20 text-center")}
+        className={cn(base, "border-amber-400 bg-amber-50 text-center")}
       />
     );
   }
@@ -94,7 +94,7 @@ export function ReportField({
       className={cn(
         "group relative flex h-10 items-center justify-center rounded-lg border px-2 text-sm font-semibold",
         overridden
-          ? "border-gold-500/70 bg-gold-300/25 text-gold-700"
+          ? "border-amber-400 bg-amber-50 text-amber-800"
           : "border-brand-100 bg-brand-50 text-brand-800",
       )}
       title={overridden ? "হাতে বদলানো মান" : "স্বয়ংক্রিয় হিসাব"}
@@ -106,7 +106,7 @@ export function ReportField({
             <button
               type="button"
               onClick={() => onOverride(null)}
-              className="rounded p-1 text-gold-700 hover:bg-gold-300/50"
+              className="rounded p-1 text-amber-700 hover:bg-amber-100"
               aria-label="স্বয়ংক্রিয়ে ফিরুন"
             >
               <LuRotateCcw className="size-3" />
