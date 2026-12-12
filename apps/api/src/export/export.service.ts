@@ -56,9 +56,13 @@ export class ExportService implements OnModuleDestroy {
       const buffer = await this.slot(() => renderPdf(buildHtml(d)));
       return { buffer, filename, mime: MIME.pdf };
     } catch (e) {
-      this.logger.error(`PDF তৈরি ব্যর্থ: ${(e as Error).message}`);
+      const reason = (e as Error).message;
+      this.logger.error(`PDF তৈরি ব্যর্থ: ${reason}`);
+      const noBrowser = /Chromium|Chrome|Edge|Executable|browserType\.launch/i.test(reason);
       throw new ServiceUnavailableException(
-        "PDF তৈরি করা যায়নি। সার্ভারে Chromium আছে কি না দেখুন (CHROMIUM_PATH বা playwright install chromium)।",
+        noBrowser
+          ? "PDF তৈরির জন্য সার্ভারে Chrome/Chromium পাওয়া যায়নি। Chrome বা Edge ইনস্টল করুন, অথবা apps/api/.env-এ CHROMIUM_PATH দিন।"
+          : "PDF তৈরি করা যায়নি; সার্ভারের লগ দেখুন।",
       );
     }
   }

@@ -3,6 +3,8 @@
 // Chromium (Playwright) দিয়ে HTML থেকে PDF। ছাপার আগে ব্রাউজারে দুটি ছোট কাজ হয়:
 //  ১. বসানো লেখা ঘরে না ধরলে ফন্ট একটু একটু ছোট করা (নিরাপদ সাইজ --n পর্যন্ত, দরকারে আরও)
 //  ২. প্রচ্ছদের লেখা আগের মাঝখানেই রাখা (নাম লম্বা/ছোট হলেও)
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { chromium, type Browser } from "playwright-core";
 
 /**
@@ -49,23 +51,74 @@ export const PREPARE_SCRIPT = `(() => {
 })()`;
 
 export interface PdfOptions {
-  /** Chromium/Chrome-এর পথ; না দিলে CHROMIUM_PATH, তারপর Playwright-এর নিজের Chromium */
+  /** Chromium/Chrome-এর পথ; না দিলে CHROMIUM_PATH, তারপর কম্পিউটারে থাকা Chrome/Edge/Chromium */
   executablePath?: string;
+}
+
+/** সাধারণ জায়গায় থাকা Chromium-ভিত্তিক ব্রাউজার (Linux, Windows, macOS) */
+function installedBrowsers(): string[] {
+  const pf = [process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA].filter(
+    (x): x is string => Boolean(x),
+  );
+  const win = pf.flatMap((base) => [
+    join(base, "Google", "Chrome", "Application", "chrome.exe"),
+    join(base, "Microsoft", "Edge", "Application", "msedge.exe"),
+    join(base, "Chromium", "Application", "chrome.exe"),
+  ]);
+  const list = [
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/snap/bin/chromium",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/microsoft-edge",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    ...win,
+  ];
+  return list.filter((p) => existsSync(p));
 }
 
 let shared: Promise<Browser> | undefined;
 
+async function launch(opts: PdfOptions): Promise<Browser> {
+  const args = ["--no-sandbox", "--font-render-hinting=none"];
+  const given = opts.executablePath ?? (process.env.CHROMIUM_PATH || undefined);
+  if (given) {
+    if (!existsSync(given)) throw new Error(`CHROMIUM_PATH-এ ব্রাউজার পাওয়া যায়নি: ${given}`);
+    return chromium.launch({ executablePath: given, args });
+  }
+  const errors: string[] = [];
+  // ১. playwright-core install chromium দিয়ে নামানো Chromium
+  try {
+    return await chromium.launch({ args });
+  } catch (e) {
+    errors.push((e as Error).message.split("\n")[0] ?? "");
+  }
+  // ২. কম্পিউটারে আগে থেকে থাকা Chrome/Edge/Chromium
+  for (const path of installedBrowsers()) {
+    try {
+      return await chromium.launch({ executablePath: path, args });
+    } catch (e) {
+      errors.push(`${path}: ${(e as Error).message.split("\n")[0] ?? ""}`);
+    }
+  }
+  throw new Error(`কোনো Chromium/Chrome/Edge চালু করা যায়নি। ${errors.join(" | ")}`);
+}
+
 async function browser(opts: PdfOptions): Promise<Browser> {
-  shared ??= chromium
-    .launch({
-      executablePath: opts.executablePath ?? (process.env.CHROMIUM_PATH || undefined),
-      args: ["--no-sandbox", "--font-render-hinting=none"],
-    })
-    .catch((e: unknown) => {
-      shared = undefined;
-      throw e;
-    });
-  return shared;
+  shared ??= launch(opts).catch((e: unknown) => {
+    shared = undefined;
+    throw e;
+  });
+  const b = await shared;
+  // ব্রাউজার কোনো কারণে বন্ধ হয়ে গেলে আবার চালু
+  if (!b.isConnected()) {
+    shared = undefined;
+    return browser(opts);
+  }
+  return b;
 }
 
 /** HTML থেকে PDF (A4; পেজ ৪ ও ৫ আড়াআড়ি, মূল CSS অনুযায়ী) */
