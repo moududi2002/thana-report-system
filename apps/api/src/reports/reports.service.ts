@@ -20,7 +20,7 @@ import {
 import {
   applyCarry,
   availableActions,
-  EDITABLE_STATUSES,
+  canEditReport,
   expenseExtraValues,
   formatNum,
   normalizeInput,
@@ -60,8 +60,9 @@ export class ReportsService {
     private readonly deadlines: DeadlinesService,
   ) {}
 
+  /** লেখা শুধু থানা অ্যাডমিনের, জমা/অনুমোদনের আগে; শাখা ও সুপার অ্যাডমিন শুধু দেখে */
   private canEdit(actor: AuthUser, status: string): boolean {
-    return actor.role !== Role.VIEWER && EDITABLE_STATUSES.includes(status as ReportStatus);
+    return canEditReport(actor.role as Role, status as ReportStatus);
   }
 
   private summary(r: ReportRow): ReportSummaryDto {
@@ -210,8 +211,11 @@ export class ReportsService {
   }
 
   async create(actor: AuthUser, input: CreateReportInput): Promise<ReportDto> {
-    const thanaId = actor.thanaId ?? input.thanaId;
-    if (!thanaId) throw new BadRequestException("থানা বাছুন");
+    // রিপোর্ট তৈরি শুধু থানা অ্যাডমিন করে, নিজের থানার জন্য
+    if (actor.role !== Role.THANA_ADMIN || !actor.thanaId) {
+      throw new ForbiddenException("থানার রিপোর্ট শুধু থানা অ্যাডমিন তৈরি করতে পারে");
+    }
+    const thanaId = actor.thanaId;
     this.scope.assertThanaAccess(actor, thanaId);
 
     const thana = await this.prisma.thana.findFirst({
@@ -402,6 +406,9 @@ export class ReportsService {
 
   async remove(actor: AuthUser, id: string): Promise<{ ok: true }> {
     const report = await this.loadRow(actor, id);
+    if (actor.role !== Role.THANA_ADMIN) {
+      throw new ForbiddenException("থানার রিপোর্ট শুধু সংশ্লিষ্ট থানা মুছতে পারে");
+    }
     if (report.status !== ReportStatus.DRAFT) {
       throw new ForbiddenException("শুধু খসড়া রিপোর্ট মোছা যায়");
     }

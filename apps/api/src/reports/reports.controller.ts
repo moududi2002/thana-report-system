@@ -25,7 +25,8 @@ export class ReportsController {
     return this.reports.list(user, q);
   }
 
-  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN, Role.THANA_ADMIN)
+  // থানার রিপোর্ট তৈরি, সম্পাদনা ও মোছা শুধু থানা অ্যাডমিনের; শাখা শুধু দেখে ও পর্যালোচনা করে
+  @Roles(Role.THANA_ADMIN)
   @Post()
   create(@CurrentUser() user: AuthUser, @Body(new ZodPipe(createReportSchema)) body: CreateReportInput) {
     return this.reports.create(user, body);
@@ -36,7 +37,7 @@ export class ReportsController {
     return this.reports.get(user, id);
   }
 
-  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN, Role.THANA_ADMIN)
+  @Roles(Role.THANA_ADMIN)
   @Patch(":id")
   save(
     @CurrentUser() user: AuthUser,
@@ -46,7 +47,7 @@ export class ReportsController {
     return this.reports.save(user, id, body);
   }
 
-  @Roles(Role.SUPER_ADMIN, Role.BRANCH_ADMIN, Role.THANA_ADMIN)
+  @Roles(Role.THANA_ADMIN)
   @Delete(":id")
   @HttpCode(200)
   remove(@CurrentUser() user: AuthUser, @Param("id", new ZodPipe(idSchema)) id: string) {

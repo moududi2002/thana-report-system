@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ReportStatus as S, Role as R, WorkflowAction as A } from "@repo/contracts";
-import { availableActions, canDo, EDITABLE_STATUSES, eventOf, nextStatus, noteRequired } from "./workflow";
+import { availableActions, canDo, canEditReport, EDITABLE_STATUSES, eventOf, nextStatus, noteRequired } from "./workflow";
 
 describe("অবস্থা-যন্ত্র", () => {
   it("জমা: খসড়া, সংশোধন-চাওয়া ও বাতিল থেকে জমা হয়", () => {
@@ -56,6 +56,25 @@ describe("ভূমিকা-অনুমতি", () => {
     );
     assert.ok(!canDo(R.BRANCH_ADMIN, A.REOPEN, S.APPROVED));
     assert.ok(canDo(R.BRANCH_ADMIN, A.REOPEN, S.REJECTED));
+  });
+  it("শাখা ও সুপার অ্যাডমিন থানার রিপোর্ট জমা দিতে পারে না", () => {
+    for (const role of [R.SUPER_ADMIN, R.BRANCH_ADMIN, R.VIEWER]) {
+      for (const s of [S.DRAFT, S.REVISION_REQUESTED, S.REJECTED]) {
+        assert.ok(!canDo(role, A.SUBMIT, s), `${role} ${s}`);
+        assert.ok(!availableActions(role, s).includes(A.SUBMIT));
+      }
+    }
+  });
+  it("সম্পাদনা: শুধু থানা অ্যাডমিন, শুধু খসড়া/সংশোধন/বাতিল অবস্থায়", () => {
+    for (const s of Object.values(S)) {
+      assert.equal(canEditReport(R.THANA_ADMIN, s), EDITABLE_STATUSES.includes(s), s);
+      assert.ok(!canEditReport(R.SUPER_ADMIN, s));
+      assert.ok(!canEditReport(R.BRANCH_ADMIN, s));
+      assert.ok(!canEditReport(R.VIEWER, s));
+    }
+    // জমা ও অনুমোদনের পর থানাও লিখতে পারে না
+    assert.ok(!canEditReport(R.THANA_ADMIN, S.SUBMITTED));
+    assert.ok(!canEditReport(R.THANA_ADMIN, S.APPROVED));
   });
   it("সুপার অ্যাডমিন অনুমোদিত রিপোর্ট আবার খুলতে পারে", () => {
     assert.deepEqual(availableActions(R.SUPER_ADMIN, S.APPROVED), [A.REOPEN]);

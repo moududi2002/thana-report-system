@@ -38,7 +38,7 @@ export class ReportWorkflowService {
     }
   }
 
-  /** থানা অ্যাডমিনের জন্য সময়সীমা প্রযোজ্য; শাখা/সুপার অ্যাডমিন তাদের পক্ষে জমা দিতে পারে */
+  /** জমার সময়সীমা (জমা শুধু থানা অ্যাডমিন দেয়; সময় বাড়াতে শাখা সময়সীমা পাতা থেকে বদলায়) */
   private async assertDeadline(actor: AuthUser, r: ReportRow) {
     if (actor.role !== Role.THANA_ADMIN) return;
     const dl = await this.deadlines.get(actor.branchId, r.year, r.month);
@@ -46,12 +46,12 @@ export class ReportWorkflowService {
     const now = Date.now();
     if (r.status === ReportStatus.DRAFT && now > new Date(dl.submissionDeadline).getTime()) {
       throw new ForbiddenException(
-        `জমা দেওয়ার সময়সীমা (${fmt(dl.submissionDeadline)}) শেষ হয়েছে। শাখার সাথে যোগাযোগ করুন।`,
+        `জমা দেওয়ার সময়সীমা (${fmt(dl.submissionDeadline)}) শেষ হয়েছে। সময় বাড়াতে শাখার সাথে যোগাযোগ করুন।`,
       );
     }
     if (r.status !== ReportStatus.DRAFT && dl.correctionDeadline && now > new Date(dl.correctionDeadline).getTime()) {
       throw new ForbiddenException(
-        `সংশোধনের সময়সীমা (${fmt(dl.correctionDeadline)}) শেষ হয়েছে। শাখার সাথে যোগাযোগ করুন।`,
+        `সংশোধনের সময়সীমা (${fmt(dl.correctionDeadline)}) শেষ হয়েছে। সময় বাড়াতে শাখার সাথে যোগাযোগ করুন।`,
       );
     }
   }
