@@ -54736,6 +54736,38 @@
   ],
   "6": [
    {
+    "key": "6:1",
+    "page": 6,
+    "k": 1,
+    "table": 0,
+    "row": 2,
+    "col": 1,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "meta",
+    "section": 1,
+    "bind": "thanaName",
+    "prefix": "শাখার নাম : ",
+    "sample": "শাখার নাম : প্রাইম ইনস্টিটিউট",
+    "flags": []
+   },
+   {
+    "key": "6:2",
+    "page": 6,
+    "k": 2,
+    "table": 0,
+    "row": 2,
+    "col": 2,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "meta",
+    "section": 1,
+    "bind": "monthName",
+    "prefix": "মাসঃ ",
+    "sample": "মাসঃ মার্চ",
+    "flags": []
+   },
+   {
     "key": "6:3",
     "page": 6,
     "k": 3,
@@ -54750,26 +54782,6 @@
     "prefix": "সেশন : ",
     "sample": "সেশন : ২০২৪",
     "flags": []
-   },
-   {
-    "key": "6:13",
-    "page": 6,
-    "k": 13,
-    "table": 1,
-    "row": 2,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "আয়ের উৎস › মোট সংখ্যা › বৃদ্ধি সংখ্যা › ঘাটতি পরিমাণ › আদায় সংখ্যা › প্রাপ্ত টাকা",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:15",
@@ -54892,26 +54904,6 @@
     "flags": []
    },
    {
-    "key": "6:22",
-    "page": 6,
-    "k": 22,
-    "table": 1,
-    "row": 3,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "জনশক্তি",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:26",
     "page": 6,
     "k": 26,
@@ -55010,26 +55002,6 @@
     ],
     "sample": "৮০০",
     "flags": []
-   },
-   {
-    "key": "6:31",
-    "page": 6,
-    "k": 31,
-    "table": 1,
-    "row": 4,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "শুভাকাঙ্ক্ষী",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:33",
@@ -55152,26 +55124,6 @@
     "flags": []
    },
    {
-    "key": "6:40",
-    "page": 6,
-    "k": 40,
-    "table": 1,
-    "row": 5,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "শাখা এয়ানত",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:42",
     "page": 6,
     "k": 42,
@@ -55210,26 +55162,6 @@
     ],
     "sample": "",
     "flags": []
-   },
-   {
-    "key": "6:45",
-    "page": 6,
-    "k": 45,
-    "table": 1,
-    "row": 6,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "এককালীন",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:47",
@@ -55272,26 +55204,6 @@
     "flags": []
    },
    {
-    "key": "6:50",
-    "page": 6,
-    "k": 50,
-    "table": 1,
-    "row": 7,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "বিশেষ",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:52",
     "page": 6,
     "k": 52,
@@ -55330,26 +55242,6 @@
     ],
     "sample": "২০০০",
     "flags": []
-   },
-   {
-    "key": "6:55",
-    "page": 6,
-    "k": 55,
-    "table": 1,
-    "row": 8,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "যাকাত",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:57",
@@ -55392,26 +55284,6 @@
     "flags": []
    },
    {
-    "key": "6:60",
-    "page": 6,
-    "k": 60,
-    "table": 1,
-    "row": 9,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "ছাত্রকল্যাণ",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:62",
     "page": 6,
     "k": 62,
@@ -55450,26 +55322,6 @@
     ],
     "sample": "",
     "flags": []
-   },
-   {
-    "key": "6:65",
-    "page": 6,
-    "k": 65,
-    "table": 1,
-    "row": 10,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "খেলার রেজিঃ ফি",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:67",
@@ -55512,26 +55364,6 @@
     "flags": []
    },
    {
-    "key": "6:70",
-    "page": 6,
-    "k": 70,
-    "table": 1,
-    "row": 11,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "কোচিং/গাইড",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:72",
     "page": 6,
     "k": 72,
@@ -55570,26 +55402,6 @@
     ],
     "sample": "",
     "flags": []
-   },
-   {
-    "key": "6:75",
-    "page": 6,
-    "k": 75,
-    "table": 1,
-    "row": 12,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "ঋণ গ্রহণ",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:77",
@@ -55632,26 +55444,6 @@
     "flags": []
    },
    {
-    "key": "6:80",
-    "page": 6,
-    "k": 80,
-    "table": 1,
-    "row": 13,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "সাহিত্য বিভাগ",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:82",
     "page": 6,
     "k": 82,
@@ -55690,26 +55482,6 @@
     ],
     "sample": "",
     "flags": []
-   },
-   {
-    "key": "6:85",
-    "page": 6,
-    "k": 85,
-    "table": 1,
-    "row": 14,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "ঈদ সামগ্রী",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:87",
@@ -55752,26 +55524,6 @@
     "flags": []
    },
    {
-    "key": "6:90",
-    "page": 6,
-    "k": 90,
-    "table": 1,
-    "row": 15,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "আবাসন",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:92",
     "page": 6,
     "k": 92,
@@ -55810,26 +55562,6 @@
     ],
     "sample": "",
     "flags": []
-   },
-   {
-    "key": "6:95",
-    "page": 6,
-    "k": 95,
-    "table": 1,
-    "row": 16,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "সদস্য সম্মেলন/ বার্ষিক কালেকশন",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:97",
@@ -55872,26 +55604,6 @@
     "flags": []
    },
    {
-    "key": "6:100",
-    "page": 6,
-    "k": 100,
-    "table": 1,
-    "row": 17,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "পেশাজীবী",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:102",
     "page": 6,
     "k": 102,
@@ -55930,26 +55642,6 @@
     ],
     "sample": "",
     "flags": []
-   },
-   {
-    "key": "6:105",
-    "page": 6,
-    "k": 105,
-    "table": 1,
-    "row": 18,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "উর্ধ্বতন সংগঠন থেকে প্রাপ্ত",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:107",
@@ -55992,26 +55684,6 @@
     "flags": []
    },
    {
-    "key": "6:110",
-    "page": 6,
-    "k": 110,
-    "table": 1,
-    "row": 19,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "অফিস ভাড়া",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:112",
     "page": 6,
     "k": 112,
@@ -56042,7 +55714,7 @@
     "rowspan": 1,
     "kind": "input",
     "section": 1,
-    "valueType": "int",
+    "valueType": "text",
     "decimals": 0,
     "rowLabel": "",
     "colPath": [
@@ -56050,6 +55722,7 @@
     ],
     "sample": "",
     "flags": [
+     "override",
      "no-row-label"
     ]
    },
@@ -56073,27 +55746,6 @@
     "sample": "",
     "flags": [
      "no-row-label"
-    ]
-   },
-   {
-    "key": "6:115",
-    "page": 6,
-    "k": 115,
-    "table": 1,
-    "row": 20,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-row-label",
-     "no-col-header"
     ]
    },
    {
@@ -56127,7 +55779,7 @@
     "rowspan": 1,
     "kind": "input",
     "section": 1,
-    "valueType": "int",
+    "valueType": "text",
     "decimals": 0,
     "rowLabel": "",
     "colPath": [
@@ -56135,6 +55787,7 @@
     ],
     "sample": "",
     "flags": [
+     "override",
      "no-row-label"
     ]
    },
@@ -56158,27 +55811,6 @@
     "sample": "",
     "flags": [
      "no-row-label"
-    ]
-   },
-   {
-    "key": "6:120",
-    "page": 6,
-    "k": 120,
-    "table": 1,
-    "row": 21,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-row-label",
-     "no-col-header"
     ]
    },
    {
@@ -56222,26 +55854,6 @@
     "flags": []
    },
    {
-    "key": "6:125",
-    "page": 6,
-    "k": 125,
-    "table": 1,
-    "row": 22,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "এ মাসের মোট আয়",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:127",
     "page": 6,
     "k": 127,
@@ -56280,26 +55892,6 @@
     ],
     "sample": "১৭৩",
     "flags": []
-   },
-   {
-    "key": "6:130",
-    "page": 6,
-    "k": 130,
-    "table": 1,
-    "row": 23,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "গত মাসের উদ্বৃত্ত",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:132",
@@ -56342,26 +55934,6 @@
     "flags": []
    },
    {
-    "key": "6:135",
-    "page": 6,
-    "k": 135,
-    "table": 1,
-    "row": 24,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "সর্বমোট আয়",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:137",
     "page": 6,
     "k": 137,
@@ -56402,26 +55974,6 @@
     "flags": []
    },
    {
-    "key": "6:140",
-    "page": 6,
-    "k": 140,
-    "table": 1,
-    "row": 25,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "সর্বমোট ব্যয়",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
-   },
-   {
     "key": "6:142",
     "page": 6,
     "k": 142,
@@ -56460,26 +56012,6 @@
     ],
     "sample": "২৮২৩",
     "flags": []
-   },
-   {
-    "key": "6:145",
-    "page": 6,
-    "k": 145,
-    "table": 1,
-    "row": 26,
-    "col": 7,
-    "colspan": 1,
-    "rowspan": 1,
-    "kind": "input",
-    "section": 1,
-    "valueType": "int",
-    "decimals": 0,
-    "rowLabel": "উদ্বৃত্ত",
-    "colPath": [],
-    "sample": "",
-    "flags": [
-     "no-col-header"
-    ]
    },
    {
     "key": "6:147",
@@ -56590,6 +56122,22 @@
   ],
   "8": [
    {
+    "key": "8:1",
+    "page": 8,
+    "k": 1,
+    "table": 1,
+    "row": 1,
+    "col": 1,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "meta",
+    "section": 1,
+    "bind": "monthName",
+    "prefix": "মাসঃ ",
+    "sample": "মাসঃ মার্চ",
+    "flags": []
+   },
+   {
     "key": "8:2",
     "page": 8,
     "k": 2,
@@ -56603,6 +56151,22 @@
     "bind": "thanaName",
     "prefix": "শাখার নামঃ ",
     "sample": "শাখার নামঃ প্রাইম ইনস্টিটিউট",
+    "flags": []
+   },
+   {
+    "key": "8:3",
+    "page": 8,
+    "k": 3,
+    "table": 1,
+    "row": 1,
+    "col": 3,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "meta",
+    "section": 1,
+    "bind": "sessionLabel",
+    "prefix": "সেশনঃ ",
+    "sample": "সেশনঃ ২০২৪",
     "flags": []
    },
    {
@@ -56944,6 +56508,22 @@
   ],
   "9": [
    {
+    "key": "9:1",
+    "page": 9,
+    "k": 1,
+    "table": 1,
+    "row": 1,
+    "col": 1,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "meta",
+    "section": 1,
+    "bind": "monthName",
+    "prefix": "মাসঃ ",
+    "sample": "মাসঃ মার্চ",
+    "flags": []
+   },
+   {
     "key": "9:2",
     "page": 9,
     "k": 2,
@@ -56958,6 +56538,88 @@
     "prefix": "শাখার নামঃ ",
     "sample": "শাখার নামঃ প্রাইম ইনস্টিটিউট",
     "flags": []
+   },
+   {
+    "key": "9:3",
+    "page": 9,
+    "k": 3,
+    "table": 1,
+    "row": 1,
+    "col": 3,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "meta",
+    "section": 1,
+    "bind": "sessionLabel",
+    "prefix": "সেশনঃ ",
+    "sample": "সেশনঃ ২০২৪",
+    "flags": []
+   },
+   {
+    "key": "9:9",
+    "page": 9,
+    "k": 9,
+    "table": 3,
+    "row": 1,
+    "col": 1,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "input",
+    "section": 1,
+    "valueType": "longtext",
+    "decimals": 0,
+    "rowLabel": "",
+    "colPath": [],
+    "sample": "সমস্যা সমূহঃ ১। সকল সেক্রেটারিয়েটের ময়দানে সময় না দেয়। ২। জনশক্তিদের কাজের প্রতি অনিহা। ৩। জনশক্তিদের আনুগত্যহীনতা। ৪। জনশক্তিদের ক্যারিয়ার আসক্তি।",
+    "flags": [
+     "override",
+     "no-row-label",
+     "no-col-header"
+    ]
+   },
+   {
+    "key": "9:10",
+    "page": 9,
+    "k": 10,
+    "table": 3,
+    "row": 1,
+    "col": 2,
+    "colspan": 1,
+    "rowspan": 1,
+    "kind": "input",
+    "section": 1,
+    "valueType": "longtext",
+    "decimals": 0,
+    "rowLabel": "",
+    "colPath": [],
+    "sample": "সম্ভবনা সমূহঃ ১। নতুন জনশক্তিদের কাজের প্রতি আগ্রহ প্রকাশ। ২। ক্যাম্পাস গুলায় নতুন ছাত্রের আগমন।",
+    "flags": [
+     "override",
+     "no-row-label",
+     "no-col-header"
+    ]
+   },
+   {
+    "key": "9:11",
+    "page": 9,
+    "k": 11,
+    "table": 3,
+    "row": 2,
+    "col": 1,
+    "colspan": 2,
+    "rowspan": 1,
+    "kind": "input",
+    "section": 1,
+    "valueType": "longtext",
+    "decimals": 0,
+    "rowLabel": "",
+    "colPath": [],
+    "sample": "করনীয় সমূহঃ ১। নতুন ছাত্রদের মাঝে বেশি বেশি দাওয়াতি কাজকরা। ২। জনশক্তিদের ত্যাগ কুরবানির প্রতি উৎসাহিতকরা। ৩। ব্যক্তিগত যোগাযোগ বৃদ্ধি করা। ৪। নতুন দায়িত্বশীল তৈরি করা।",
+    "flags": [
+     "override",
+     "no-row-label",
+     "no-col-header"
+    ]
    }
   ]
  },
@@ -57034,9 +56696,9 @@
    "page": 6,
    "table": 0,
    "total": 4,
-   "labels": 3,
+   "labels": 1,
    "input": 0,
-   "meta": 1,
+   "meta": 3,
    "dynamic": 0,
    "numericNotInput": []
   },
@@ -57044,8 +56706,8 @@
    "page": 6,
    "table": 1,
    "total": 145,
-   "labels": 58,
-   "input": 87,
+   "labels": 83,
+   "input": 62,
    "meta": 0,
    "dynamic": 0,
    "numericNotInput": []
@@ -57094,9 +56756,9 @@
    "page": 8,
    "table": 1,
    "total": 3,
-   "labels": 2,
+   "labels": 0,
    "input": 0,
-   "meta": 1,
+   "meta": 3,
    "dynamic": 0,
    "numericNotInput": []
   },
@@ -57134,9 +56796,9 @@
    "page": 9,
    "table": 1,
    "total": 3,
-   "labels": 2,
+   "labels": 0,
    "input": 0,
-   "meta": 1,
+   "meta": 3,
    "dynamic": 0,
    "numericNotInput": []
   },
@@ -57154,8 +56816,8 @@
    "page": 9,
    "table": 3,
    "total": 3,
-   "labels": 3,
-   "input": 0,
+   "labels": 0,
+   "input": 3,
    "meta": 0,
    "dynamic": 0,
    "numericNotInput": []

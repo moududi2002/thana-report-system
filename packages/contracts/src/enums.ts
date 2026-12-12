@@ -25,3 +25,22 @@ export type PeriodType = (typeof PeriodType)[keyof typeof PeriodType];
 
 export const TripOptionKind = { ROLE: "ROLE", PURPOSE: "PURPOSE" } as const;
 export type TripOptionKind = (typeof TripOptionKind)[keyof typeof TripOptionKind];
+
+export const ReportEvent = {
+  SUBMITTED: "SUBMITTED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  REVISION_REQUESTED: "REVISION_REQUESTED",
+  REOPENED: "REOPENED",
+} as const;
+export type ReportEvent = (typeof ReportEvent)[keyof typeof ReportEvent];
+
+/** থানা/শাখা যেসব কাজ রিপোর্টের উপর করতে পারে */
+export const WorkflowAction = {
+  SUBMIT: "SUBMIT",
+  APPROVE: "APPROVE",
+  REJECT: "REJECT",
+  REQUEST_REVISION: "REQUEST_REVISION",
+  REOPEN: "REOPEN",
+} as const;
+export type WorkflowAction = (typeof WorkflowAction)[keyof typeof WorkflowAction];

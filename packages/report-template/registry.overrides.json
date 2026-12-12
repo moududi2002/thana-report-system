@@ -22,5 +22,8 @@
   "3:290": { "valueType": "text" },
   "3:292": { "valueType": "text" },
   "6:113": { "kind": "input", "valueType": "text" },
-  "6:118": { "kind": "input", "valueType": "text" }
+  "6:118": { "kind": "input", "valueType": "text" },
+  "9:9": { "kind": "input", "valueType": "longtext" },
+  "9:10": { "kind": "input", "valueType": "longtext" },
+  "9:11": { "kind": "input", "valueType": "longtext" }
 }

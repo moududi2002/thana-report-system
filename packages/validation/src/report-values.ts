@@ -30,7 +30,7 @@ export function formatNum(n: number, decimals = 0): string {
   return rounded.toFixed(decimals);
 }
 
-export type FieldValueType = "int" | "decimal" | "percent" | "date" | "text";
+export type FieldValueType = "int" | "decimal" | "percent" | "date" | "text" | "longtext";
 
 export interface NormalizeResult {
   ok: boolean;
@@ -43,7 +43,20 @@ export function normalizeInput(type: FieldValueType, raw: string, decimals = 0):
   const text = normalizeDigits(raw ?? "");
   if (text === "") return { ok: true, value: "" };
 
-  if (type === "text") return { ok: true, value: (raw ?? "").trim() };
+  if (type === "text") {
+    const v = (raw ?? "").trim();
+    return v.length > 200
+      ? { ok: false, value: v, error: "২০০ অক্ষরের বেশি লেখা যাবে না" }
+      : { ok: true, value: v };
+  }
+
+  // একাধিক লাইনের লেখা (যেমন মন্তব্য তালিকা)
+  if (type === "longtext") {
+    const v = (raw ?? "").replace(/\r\n?/g, "\n").trim();
+    return v.length > 4000
+      ? { ok: false, value: v, error: "৪০০০ অক্ষরের বেশি লেখা যাবে না" }
+      : { ok: true, value: v };
+  }
 
   if (type === "date") {
     return /^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(text)

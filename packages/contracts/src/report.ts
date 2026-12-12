@@ -1,5 +1,5 @@
 // packages/contracts/src/report.ts
-export type RegistryValueType = "int" | "decimal" | "percent" | "date" | "text";
+export type RegistryValueType = "int" | "decimal" | "percent" | "date" | "text" | "longtext";
 export type RegistryKind = "input" | "meta" | "dynamic";
 export type RegistryBind = "thanaName" | "sessionLabel" | "monthName";
 
