@@ -12,10 +12,15 @@ import {
   Role,
   type ExpenseItemDto,
   type ReportDto,
+  type ReportHistoryItemDto,
   type ReportSummaryDto,
+  type StaffEntryDto,
+  type TripEntryDto,
 } from "@repo/contracts";
 import {
   applyCarry,
+  availableActions,
+  EDITABLE_STATUSES,
   expenseExtraValues,
   formatNum,
   normalizeInput,
@@ -28,19 +33,19 @@ import {
 } from "@repo/validation";
 import { AccessScopeService } from "../common/access-scope.service";
 import type { AuthUser } from "../common/types/auth-user";
+import { DeadlinesService } from "../deadlines/deadlines.service";
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { ReportEngineService } from "./report-engine.service";
 
-const reportInclude = {
+export const reportInclude = {
   thana: { select: { id: true, code: true, name: true } },
   expenseItems: { orderBy: { sortOrder: "asc" } },
   staffEntries: { orderBy: { serial: "asc" } },
   tripEntries: { orderBy: { sortOrder: "asc" }, include: { role: true, purpose: true } },
+  reviews: { orderBy: { createdAt: "desc" }, take: 1, include: { byUser: { select: { name: true } } } },
 } as const;
-type ReportRow = Prisma.ReportGetPayload<{ include: typeof reportInclude }>;
-
-const EDITABLE: string[] = [ReportStatus.DRAFT, ReportStatus.REVISION_REQUESTED];
+export type ReportRow = Prisma.ReportGetPayload<{ include: typeof reportInclude }>;
 
 const toItems = (rows: { label: string; amount: { toString(): string } }[]): ExpenseItemDto[] =>
   rows.map((i) => ({ label: i.label, amount: i.amount.toString() }));
@@ -51,10 +56,11 @@ export class ReportsService {
     private readonly prisma: PrismaService,
     private readonly scope: AccessScopeService,
     private readonly engine: ReportEngineService,
+    private readonly deadlines: DeadlinesService,
   ) {}
 
   private canEdit(actor: AuthUser, status: string): boolean {
-    return actor.role !== Role.VIEWER && EDITABLE.includes(status);
+    return actor.role !== Role.VIEWER && EDITABLE_STATUSES.includes(status as ReportStatus);
   }
 
   private summary(r: ReportRow): ReportSummaryDto {
@@ -73,46 +79,81 @@ export class ReportsService {
     };
   }
 
-  private toDto(r: ReportRow, actor: AuthUser): ReportDto {
+  /** রিপোর্টের বিষয়বস্তু (সংখ্যা, তালিকা) — DTO ও snapshot দুটোতেই একই */
+  private content(r: ReportRow) {
     const inputs = (r.data ?? {}) as ReportValues;
     const overrides = (r.overrides ?? {}) as ReportValues;
     const expenseItems = toItems(r.expenseItems);
     const calc = this.engine.finalize(inputs, overrides, expenseExtraValues(expenseItems));
+    const staffEntries: StaffEntryDto[] = r.staffEntries.map((s) => ({
+      name: s.name,
+      thanaCode: s.thanaCode,
+      instCategory: s.instCategory ?? "",
+      instSubCategory: s.instSubCategory ?? "",
+      classYear: s.classYear ?? "",
+      subject: s.subject ?? "",
+      responsibility: s.responsibility ?? "",
+      workerSince: s.workerSince ?? "",
+      sector: s.sector ?? "",
+      subSector: s.subSector ?? "",
+      bloodGroup: s.bloodGroup ?? "",
+      district: s.district ?? "",
+      upazila: s.upazila ?? "",
+    }));
+    const tripEntries: TripEntryDto[] = r.tripEntries.map((t) => ({
+      roleId: t.roleId,
+      purposeId: t.purposeId,
+      role: t.role.label,
+      purpose: t.purpose.label,
+      days: t.days,
+      times: t.times,
+    }));
+    return { inputs, overrides, values: calc.values, expenseItems, staffEntries, tripEntries };
+  }
+
+  private toDto(r: ReportRow, actor: AuthUser): ReportDto {
+    const review = r.reviews[0];
     return {
       ...this.summary(r),
-      inputs,
-      values: calc.values,
-      overrides,
-      expenseItems,
-      staffEntries: r.staffEntries.map((s) => ({
-        name: s.name,
-        thanaCode: s.thanaCode,
-        instCategory: s.instCategory ?? "",
-        instSubCategory: s.instSubCategory ?? "",
-        classYear: s.classYear ?? "",
-        subject: s.subject ?? "",
-        responsibility: s.responsibility ?? "",
-        workerSince: s.workerSince ?? "",
-        sector: s.sector ?? "",
-        subSector: s.subSector ?? "",
-        bloodGroup: s.bloodGroup ?? "",
-        district: s.district ?? "",
-        upazila: s.upazila ?? "",
-      })),
-      tripEntries: r.tripEntries.map((t) => ({
-        roleId: t.roleId,
-        purposeId: t.purposeId,
-        role: t.role.label,
-        purpose: t.purpose.label,
-        days: t.days,
-        times: t.times,
-      })),
+      ...this.content(r),
       previousReportId: r.previousReportId,
+      lastReview: review
+        ? { event: review.event, note: review.note, by: review.byUser.name, createdAt: review.createdAt.toISOString() }
+        : null,
+      deadline: null,
+      actions: availableActions(actor.role as Role, r.status),
       editable: this.canEdit(actor, r.status),
     };
   }
 
-  private async load(actor: AuthUser, id: string): Promise<ReportRow> {
+  /** DTO + শাখার সময়সীমা */
+  private async full(r: ReportRow, actor: AuthUser): Promise<ReportDto> {
+    const dto = this.toDto(r, actor);
+    dto.deadline = await this.deadlines.get(actor.branchId, r.year, r.month);
+    return dto;
+  }
+
+  /** অনুমোদনের snapshot-এ যা সংরক্ষিত হয় (অপরিবর্তনীয়) */
+  snapshotContent(r: ReportRow, status: string, revision: number, note: string | null): Prisma.InputJsonObject {
+    return {
+      schema: 1,
+      status,
+      revision,
+      note,
+      report: {
+        thanaId: r.thanaId,
+        thanaCode: r.thana.code,
+        thanaName: r.thana.name,
+        year: r.year,
+        month: r.month,
+        sessionLabel: r.sessionLabel,
+      },
+      ...this.content(r),
+    } as unknown as Prisma.InputJsonObject;
+  }
+
+  /** অ্যাক্সেস যাচাইসহ রিপোর্ট লোড */
+  async loadRow(actor: AuthUser, id: string): Promise<ReportRow> {
     const r = await this.prisma.report.findUnique({ where: { id }, include: reportInclude });
     if (!r) throw new NotFoundException("রিপোর্ট পাওয়া যায়নি");
     this.scope.assertThanaAccess(actor, r.thanaId);
@@ -138,7 +179,33 @@ export class ReportsService {
   }
 
   async get(actor: AuthUser, id: string): Promise<ReportDto> {
-    return this.toDto(await this.load(actor, id), actor);
+    return this.full(await this.loadRow(actor, id), actor);
+  }
+
+  /** ইতিহাস: প্রতিটি জমা/পর্যালোচনার ধাপ, মন্তব্যসহ */
+  async history(actor: AuthUser, id: string): Promise<ReportHistoryItemDto[]> {
+    await this.loadRow(actor, id);
+    const [reviews, snapshots] = await Promise.all([
+      this.prisma.reportReview.findMany({
+        where: { reportId: id },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        include: { byUser: { select: { name: true } } },
+      }),
+      this.prisma.reportSnapshot.findMany({
+        where: { reportId: id },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true, revision: true },
+      }),
+    ]);
+    // প্রতিটি ধাপে review ও snapshot একই লেনদেনে তৈরি হয়, তাই ক্রম একই
+    return reviews.map((rv, i) => ({
+      id: snapshots[i]?.id ?? rv.id,
+      event: rv.event,
+      revision: snapshots[i]?.revision ?? 0,
+      note: rv.note,
+      by: rv.byUser.name,
+      createdAt: rv.createdAt.toISOString(),
+    }));
   }
 
   async create(actor: AuthUser, input: CreateReportInput): Promise<ReportDto> {
@@ -196,11 +263,11 @@ export class ReportsService {
       },
       include: reportInclude,
     });
-    return this.toDto(created, actor);
+    return this.full(created, actor);
   }
 
   async save(actor: AuthUser, id: string, input: SaveReportInput): Promise<ReportDto> {
-    const report = await this.load(actor, id);
+    const report = await this.loadRow(actor, id);
     if (!this.canEdit(actor, report.status)) {
       throw new ForbiddenException("এই রিপোর্ট এখন সম্পাদনা করা যাবে না");
     }
@@ -328,11 +395,11 @@ export class ReportsService {
     ops.push(this.prisma.report.update({ where: { id }, data: { data, overrides }, include: reportInclude }));
 
     const results = await this.prisma.$transaction(ops);
-    return this.toDto(results[results.length - 1] as ReportRow, actor);
+    return this.full(results[results.length - 1] as ReportRow, actor);
   }
 
   async remove(actor: AuthUser, id: string): Promise<{ ok: true }> {
-    const report = await this.load(actor, id);
+    const report = await this.loadRow(actor, id);
     if (report.status !== ReportStatus.DRAFT) {
       throw new ForbiddenException("শুধু খসড়া রিপোর্ট মোছা যায়");
     }

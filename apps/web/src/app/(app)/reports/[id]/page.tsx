@@ -16,6 +16,8 @@ import { TripEntriesCard } from "@/components/report/trip-entries-card";
 import { useReportEditor, type SaveState } from "@/components/report/use-report-editor";
 import { toBn } from "@/lib/bn";
 import { useReport } from "@/lib/queries";
+import { WorkflowBar } from "@/components/report/workflow-bar";
+import { fmtDateTime } from "@/lib/datetime";
 
 const SAVE_LABEL: Record<SaveState, string> = {
   saved: "সংরক্ষিত",
@@ -101,7 +103,34 @@ export default function ReportEditorPage() {
               </Button>
             </div>
           ) : null}
+          <WorkflowBar report={report} saveAndWait={editor.saveAndWait} />
         </div>
+
+        {report.lastReview &&
+        (report.status === "REVISION_REQUESTED" || report.status === "REJECTED") ? (
+          <div className="mt-3 rounded-xl border border-gold-500/50 bg-gold-300/20 px-4 py-3 text-sm">
+            <p className="font-semibold text-gold-700">
+              {report.status === "REJECTED" ? "রিপোর্ট বাতিল করা হয়েছে" : "সংশোধনের অনুরোধ"} — {report.lastReview.by}
+              <span className="ml-2 text-xs font-normal">{fmtDateTime(report.lastReview.createdAt)}</span>
+            </p>
+            {report.lastReview.note ? (
+              <p className="mt-1 whitespace-pre-wrap text-brand-900">{report.lastReview.note}</p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {(() => {
+          const due =
+            report.status === "DRAFT" ? report.deadline?.submissionDeadline : report.deadline?.correctionDeadline;
+          if (!due || !report.editable) return null;
+          const overdue = new Date(due).getTime() < Date.now();
+          return (
+            <p className={cn("mt-2 text-xs", overdue ? "font-semibold text-rose-600" : "text-brand-900/60")}>
+              {report.status === "DRAFT" ? "জমার শেষ সময়" : "সংশোধনের শেষ সময়"}: {fmtDateTime(due)}
+              {overdue ? " (সময় পেরিয়ে গেছে)" : ""}
+            </p>
+          );
+        })()}
 
         {/* সেকশন নেভিগেশন */}
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">

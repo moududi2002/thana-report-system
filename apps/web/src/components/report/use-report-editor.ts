@@ -76,6 +76,9 @@ export function useReportEditor(report: ReportDto | undefined) {
     dirtyLists.current.staff ||
     dirtyLists.current.trips;
 
+  /** ত্রুটির পর বাকি থাকা পরিবর্তন আছে কি (পুনরায় চেষ্টা না করে থামার জন্য) */
+  const dirtyAfterError = () => hasDirty();
+
   const flush = useCallback(async (): Promise<void> => {
     if (!reportId || inflight.current) return;
     if (!hasDirty()) {
@@ -188,6 +191,22 @@ export function useReportEditor(report: ReportDto | undefined) {
     void flush();
   }, [flush]);
 
+  /** বাকি পরিবর্তন সংরক্ষণ করে শেষ হওয়া পর্যন্ত অপেক্ষা; সব সংরক্ষিত হলে true */
+  const saveAndWait = useCallback(async (): Promise<boolean> => {
+    clearTimeout(timer.current);
+    for (let i = 0; i < 100; i++) {
+      if (inflight.current) {
+        await new Promise((r) => setTimeout(r, 100));
+        continue;
+      }
+      if (!hasDirty()) return true;
+      await flush();
+      if (!hasDirty() && !inflight.current) return true;
+      if (dirtyAfterError()) return false;
+    }
+    return false;
+  }, [flush]);
+
   // পাতা ছাড়ার সময় বাকি পরিবর্তন সংরক্ষণ ও সতর্কবার্তা
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
@@ -229,5 +248,6 @@ export function useReportEditor(report: ReportDto | undefined) {
     setStaff,
     setTrips,
     saveNow,
+    saveAndWait,
   };
 }

@@ -1,5 +1,5 @@
 // packages/contracts/src/report-dto.ts
-import type { ReportStatus, TripOptionKind } from "./enums";
+import type { ReportEvent, ReportStatus, TripOptionKind, WorkflowAction } from "./enums";
 
 export interface ReportSummaryDto {
   id: string;
@@ -58,6 +58,33 @@ export interface TripOptionDto {
   isActive: boolean;
 }
 
+/** শাখার নির্ধারিত সময়সীমা (ISO সময়) */
+export interface ReportDeadlineDto {
+  year: number;
+  month: number;
+  submissionDeadline: string;
+  correctionDeadline: string | null;
+}
+
+/** সর্বশেষ পর্যালোচনা (অনুমোদন/বাতিল/সংশোধনের অনুরোধ ইত্যাদি) ও তার মন্তব্য */
+export interface ReportReviewDto {
+  event: ReportEvent;
+  note: string | null;
+  by: string;
+  createdAt: string;
+}
+
+/** রিপোর্টের ইতিহাসের একটি ধাপ */
+export interface ReportHistoryItemDto {
+  id: string;
+  event: ReportEvent;
+  /** কতবার জমা পড়েছে তার ক্রম */
+  revision: number;
+  note: string | null;
+  by: string;
+  createdAt: string;
+}
+
 export interface ReportDto extends ReportSummaryDto {
   /** শুধু হাতে-দেওয়া ইনপুট */
   inputs: Record<string, string>;
@@ -72,5 +99,11 @@ export interface ReportDto extends ReportSummaryDto {
   /** পেজ ৮ */
   tripEntries: TripEntryDto[];
   previousReportId: string | null;
+  /** সর্বশেষ পর্যালোচনা; থানা সংশোধনের কারণ এখান থেকে দেখে */
+  lastReview: ReportReviewDto | null;
+  /** এই মাসের জন্য শাখার ঠিক করা সময়সীমা */
+  deadline: ReportDeadlineDto | null;
+  /** বর্তমান ব্যবহারকারী এখন যেসব কাজ করতে পারে */
+  actions: WorkflowAction[];
   editable: boolean;
 }

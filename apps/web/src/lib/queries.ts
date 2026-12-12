@@ -1,7 +1,16 @@
 // apps/web/src/lib/queries.ts
 "use client";
 
-import type { MeDto, ReportDto, ReportSummaryDto, ThanaDto, TripOptionDto, UserDto } from "@repo/contracts";
+import type {
+  MeDto,
+  ReportDeadlineDto,
+  ReportDto,
+  ReportHistoryItemDto,
+  ReportSummaryDto,
+  ThanaDto,
+  TripOptionDto,
+  UserDto,
+} from "@repo/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 
@@ -58,4 +67,17 @@ export const useTripOptions = () =>
     staleTime: 15_000,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
+  });
+
+export const useReportHistory = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["report-history", id],
+    queryFn: () => api<ReportHistoryItemDto[]>(`/reports/${id}/history`),
+    enabled,
+  });
+
+export const useDeadlines = (year: number) =>
+  useQuery({
+    queryKey: ["deadlines", year],
+    queryFn: () => api<ReportDeadlineDto[]>(`/deadlines?year=${year}`),
   });
