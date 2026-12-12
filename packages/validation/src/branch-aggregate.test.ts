@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
-import { aggregatePeriod, aggregateThanas, mergeExpenseItems, monthsOfPeriod, type ThanaAggInput } from "./branch-aggregate";
+import { aggregatePeriod, aggregateThanas, mergeExpenseItems, periodMonths, sessionOf, type ThanaAggInput } from "./branch-aggregate";
 import { add, calculate, div, sub, type Formulas } from "./report-calc";
 import { aggModeOf, REPORT_FORMULAS } from "./report-sections";
 import { normalizeDigits, parseNum, type ReportValues } from "./report-values";
@@ -71,14 +71,24 @@ describe("ব্যয়ের সারি একত্র ও সময়ক
     ]);
     assert.deepEqual(m, [{ label: "বিদ্যুৎ", amount: "750" }, { label: "ভাড়া", amount: "100.5" }]);
   });
-  it("সময়কালের মাস", () => {
-    assert.deepEqual(monthsOfPeriod("MONTHLY", 3), [3]);
-    assert.deepEqual(monthsOfPeriod("HALF_YEARLY", 1), [1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(monthsOfPeriod("HALF_YEARLY", 2), [7, 8, 9, 10, 11, 12]);
-    assert.equal(monthsOfPeriod("YEARLY", 0)?.length, 12);
-    assert.equal(monthsOfPeriod("MONTHLY", 13), null);
-    assert.equal(monthsOfPeriod("HALF_YEARLY", 3), null);
-    assert.equal(monthsOfPeriod("YEARLY", 1), null);
+  it("সেশন ডিসেম্বর–নভেম্বর", () => {
+    assert.equal(sessionOf(2023, 12), 2024);
+    assert.equal(sessionOf(2024, 1), 2024);
+    assert.equal(sessionOf(2024, 11), 2024);
+    assert.equal(sessionOf(2024, 12), 2025);
+  });
+  it("সময়কালের মাস (সেশন অনুযায়ী)", () => {
+    const fmt = (l: { year: number; month: number }[] | null) => l?.map((x) => `${x.year}-${x.month}`) ?? null;
+    assert.deepEqual(fmt(periodMonths("MONTHLY", 2024, 3)), ["2024-3"]);
+    assert.deepEqual(fmt(periodMonths("HALF_YEARLY", 2024, 1)), ["2023-12", "2024-1", "2024-2", "2024-3", "2024-4", "2024-5"]);
+    assert.deepEqual(fmt(periodMonths("HALF_YEARLY", 2024, 2)), ["2024-6", "2024-7", "2024-8", "2024-9", "2024-10", "2024-11"]);
+    const year = fmt(periodMonths("YEARLY", 2024, 0));
+    assert.equal(year?.length, 12);
+    assert.equal(year?.[0], "2023-12");
+    assert.equal(year?.[11], "2024-11");
+    assert.equal(periodMonths("MONTHLY", 2024, 13), null);
+    assert.equal(periodMonths("HALF_YEARLY", 2024, 3), null);
+    assert.equal(periodMonths("YEARLY", 2024, 1), null);
   });
 });
 
