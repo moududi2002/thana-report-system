@@ -11,7 +11,8 @@
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@repo/contracts": "workspace:*",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@repo/config-eslint": "workspace:*",
-    "@repo/config-typescript": "workspace:*"
+    "@repo/config-typescript": "workspace:*",
+    "tsx": "^4.23.15"
   }
 }

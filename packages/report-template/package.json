@@ -2,5 +2,12 @@
   "name": "@repo/report-template",
   "version": "0.0.0",
   "private": true,
-  "main": "./index.mjs"
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "scripts": {
+    "build:registry": "node scripts/build-registry.mjs"
+  },
+  "devDependencies": {
+    "@repo/contracts": "workspace:*"
+  }
 }

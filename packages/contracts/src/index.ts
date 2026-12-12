@@ -2,3 +2,5 @@
 export * from "./enums";
 export * from "./dto";
 export * from "./labels";
+export * from "./report";
+export * from "./report-dto";

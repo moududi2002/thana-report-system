@@ -218,6 +218,9 @@ importers:
       '@repo/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@repo/report-template':
+        specifier: workspace:*
+        version: link:../../packages/report-template
       '@repo/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -364,7 +367,11 @@ importers:
         specifier: workspace:*
         version: link:../config-typescript
 
-  packages/report-template: {}
+  packages/report-template:
+    devDependencies:
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   packages/ui:
     dependencies:
@@ -424,6 +431,9 @@ importers:
       '@repo/config-typescript':
         specifier: workspace:*
         version: link:../config-typescript
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
 packages:
 
