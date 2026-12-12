@@ -10,6 +10,7 @@ import {
 import {
   ReportStatus,
   Role,
+  type CreateReportsResultDto,
   type ExpenseItemDto,
   type ReportDto,
   type ReportHistoryItemDto,
@@ -28,10 +29,12 @@ import {
   REPORT_CARRY,
   sessionOf,
   type CreateReportInput,
+  type CreateReportsBulkInput,
   type ListReportsQuery,
   type ReportValues,
   type SaveReportInput,
 } from "@repo/validation";
+import type { ExportData } from "@repo/report-export";
 import { AccessScopeService } from "../common/access-scope.service";
 import type { AuthUser } from "../common/types/auth-user";
 import { DeadlinesService } from "../deadlines/deadlines.service";
@@ -180,6 +183,24 @@ export class ReportsService {
     return rows.map((r) => this.summary(r));
   }
 
+  /** PDF/Excel-এর জন্য (দেখার অনুমতি থাকলেই) */
+  async exportData(actor: AuthUser, id: string): Promise<ExportData> {
+    const r = await this.loadRow(actor, id);
+    const c = this.content(r);
+    return {
+      unitName: r.thana.name,
+      isBranch: false,
+      periodType: "MONTHLY",
+      year: r.year,
+      periodIndex: r.month,
+      sessionLabel: r.sessionLabel,
+      values: { ...c.inputs, ...c.values },
+      expenseItems: c.expenseItems,
+      staffEntries: c.staffEntries,
+      tripEntries: c.tripEntries.map(({ role, purpose, days, times }) => ({ role, purpose, days, times })),
+    };
+  }
+
   async get(actor: AuthUser, id: string): Promise<ReportDto> {
     return this.full(await this.loadRow(actor, id), actor);
   }
@@ -210,36 +231,29 @@ export class ReportsService {
     }));
   }
 
-  async create(actor: AuthUser, input: CreateReportInput): Promise<ReportDto> {
-    // রিপোর্ট তৈরি শুধু থানা অ্যাডমিন করে, নিজের থানার জন্য
-    if (actor.role !== Role.THANA_ADMIN || !actor.thanaId) {
-      throw new ForbiddenException("থানার রিপোর্ট শুধু থানা অ্যাডমিন তৈরি করতে পারে");
+  /** রিপোর্ট তৈরি শুধু শাখা/সুপার অ্যাডমিন করে; থানা শুধু তথ্য দেয় ও জমা দেয় */
+  private assertCanCreate(actor: AuthUser) {
+    if (actor.role !== Role.SUPER_ADMIN && actor.role !== Role.BRANCH_ADMIN) {
+      throw new ForbiddenException("রিপোর্ট তৈরি করে শাখা; থানা শুধু তথ্য দেয় ও জমা দেয়");
     }
-    const thanaId = actor.thanaId;
-    this.scope.assertThanaAccess(actor, thanaId);
+  }
 
-    const thana = await this.prisma.thana.findFirst({
-      where: { id: thanaId, branchId: actor.branchId, isActive: true },
-    });
-    if (!thana) throw new NotFoundException("থানা পাওয়া যায়নি");
-
-    const exists = await this.prisma.report.findUnique({
-      where: { thanaId_year_month: { thanaId, year: input.year, month: input.month } },
-    });
-    if (exists) throw new ConflictException("এই থানার এই মাসের রিপোর্ট আগেই তৈরি হয়েছে");
-
+  private async activeTemplateId(): Promise<string> {
     const template = await this.prisma.reportTemplate.findFirst({
       where: { key: "monthly-report", isActive: true },
       orderBy: { version: "desc" },
     });
     if (!template) throw new InternalServerErrorException("রিপোর্ট template নিবন্ধিত নেই (seed চালান)");
+    return template.id;
+  }
 
-    // সবচেয়ে সাম্প্রতিক আগের অনুমোদিত রিপোর্ট থেকে "পূর্বের সংখ্যা", গত মাসের উদ্বৃত্ত ইত্যাদি লোড
+  /** একটি থানার একটি মাসের খসড়া; আগের অনুমোদিত রিপোর্ট থেকে "পূর্বের সংখ্যা" ইত্যাদি লোড */
+  private async createOne(actor: AuthUser, thanaId: string, year: number, month: number, templateId: string) {
     const previous = await this.prisma.report.findFirst({
       where: {
         thanaId,
         status: ReportStatus.APPROVED,
-        OR: [{ year: { lt: input.year } }, { year: input.year, month: { lt: input.month } }],
+        OR: [{ year: { lt: year } }, { year, month: { lt: month } }],
       },
       orderBy: [{ year: "desc" }, { month: "desc" }],
       include: { expenseItems: true },
@@ -254,14 +268,14 @@ export class ReportsService {
       carried = applyCarry(prevFinal, REPORT_CARRY);
     }
 
-    const created = await this.prisma.report.create({
+    return this.prisma.report.create({
       data: {
         thanaId,
-        templateId: template.id,
-        year: input.year,
-        month: input.month,
+        templateId,
+        year,
+        month,
         // সেশন ডিসেম্বর–নভেম্বর: ডিসেম্বর ২০২৩-এর রিপোর্ট "সেশন ২০২৪"-এ পড়ে
-        sessionLabel: input.sessionLabel ?? String(sessionOf(input.year, input.month)),
+        sessionLabel: String(sessionOf(year, month)),
         data: carried,
         overrides: {},
         previousReportId: previous?.id ?? null,
@@ -269,7 +283,54 @@ export class ReportsService {
       },
       include: reportInclude,
     });
+  }
+
+  async create(actor: AuthUser, input: CreateReportInput): Promise<ReportDto> {
+    this.assertCanCreate(actor);
+    const thana = await this.prisma.thana.findFirst({
+      where: { id: input.thanaId, branchId: actor.branchId, isActive: true },
+    });
+    if (!thana) throw new NotFoundException("থানা পাওয়া যায়নি");
+
+    const exists = await this.prisma.report.findUnique({
+      where: { thanaId_year_month: { thanaId: thana.id, year: input.year, month: input.month } },
+    });
+    if (exists) throw new ConflictException("এই থানার এই মাসের রিপোর্ট আগেই তৈরি হয়েছে");
+
+    const created = await this.createOne(actor, thana.id, input.year, input.month, await this.activeTemplateId());
     return this.full(created, actor);
+  }
+
+  /** শাখার সব সক্রিয় থানার জন্য একসাথে; যেগুলোর রিপোর্ট আগে থেকে আছে সেগুলো বাদ */
+  async createForAll(actor: AuthUser, input: CreateReportsBulkInput): Promise<CreateReportsResultDto> {
+    this.assertCanCreate(actor);
+    const thanas = await this.prisma.thana.findMany({
+      where: { branchId: actor.branchId, isActive: true },
+      orderBy: { code: "asc" },
+    });
+    const existing = await this.prisma.report.findMany({
+      where: { year: input.year, month: input.month, thanaId: { in: thanas.map((t) => t.id) } },
+      select: { thanaId: true },
+    });
+    const has = new Set(existing.map((r) => r.thanaId));
+    const templateId = await this.activeTemplateId();
+
+    const created: ReportSummaryDto[] = [];
+    const skipped: CreateReportsResultDto["skipped"] = [];
+    for (const t of thanas) {
+      if (has.has(t.id)) {
+        skipped.push({ id: t.id, code: t.code, name: t.name });
+        continue;
+      }
+      try {
+        created.push(this.summary(await this.createOne(actor, t.id, input.year, input.month, templateId)));
+      } catch (e) {
+        // একই সময়ে অন্য কেউ তৈরি করে ফেললে (unique) বাদ দিয়ে এগোই
+        if ((e as { code?: string }).code === "P2002") skipped.push({ id: t.id, code: t.code, name: t.name });
+        else throw e;
+      }
+    }
+    return { created, skipped };
   }
 
   async save(actor: AuthUser, id: string, input: SaveReportInput): Promise<ReportDto> {
@@ -406,8 +467,8 @@ export class ReportsService {
 
   async remove(actor: AuthUser, id: string): Promise<{ ok: true }> {
     const report = await this.loadRow(actor, id);
-    if (actor.role !== Role.THANA_ADMIN) {
-      throw new ForbiddenException("থানার রিপোর্ট শুধু সংশ্লিষ্ট থানা মুছতে পারে");
+    if (actor.role !== Role.SUPER_ADMIN && actor.role !== Role.BRANCH_ADMIN) {
+      throw new ForbiddenException("রিপোর্ট মুছতে পারে শুধু শাখা");
     }
     if (report.status !== ReportStatus.DRAFT) {
       throw new ForbiddenException("শুধু খসড়া রিপোর্ট মোছা যায়");

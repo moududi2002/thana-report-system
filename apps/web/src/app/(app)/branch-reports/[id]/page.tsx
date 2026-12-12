@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LuArrowLeft, LuLayers, LuSave, LuTriangleAlert } from "react-icons/lu";
 import { toast } from "sonner";
+import { ExportButtons } from "@/components/export-buttons";
 import { ExpenseItemsCard } from "@/components/report/expense-items-card";
 import { GridBlockView, type BlockContext } from "@/components/report/grid-block";
 import { ListFieldCard } from "@/components/report/list-field-card";
@@ -102,7 +103,8 @@ function Inner({ report }: { report: BranchReportDto }) {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportButtons path={`/branch-reports/${report.id}/export`} />
             {dirty ? (
               <Button size="sm" onClick={saveExtras} loading={busy}>
                 <LuSave className="size-4" /> শাখার লেখা সংরক্ষণ

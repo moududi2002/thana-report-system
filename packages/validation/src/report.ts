@@ -1,13 +1,23 @@
 // packages/validation/src/report.ts
 import { z } from "zod";
 
+/**
+ * রিপোর্ট তৈরি করে শাখা (শাখা/সুপার অ্যাডমিন): মাস ও সাল শাখা ঠিক করে,
+ * একটি থানার জন্য বা সব সক্রিয় থানার জন্য একসাথে। থানা শুধু তথ্য দেয় ও জমা দেয়।
+ */
 export const createReportSchema = z.object({
-  thanaId: z.string().uuid().optional(),
+  thanaId: z.string({ error: "থানা বাছুন" }).uuid("থানা বাছুন"),
   year: z.number().int().min(2000).max(2100),
   month: z.number().int().min(1).max(12),
-  sessionLabel: z.string().trim().min(1).max(20).optional(),
 });
 export type CreateReportInput = z.infer<typeof createReportSchema>;
+
+/** শাখার সব সক্রিয় থানার জন্য একসাথে (যেগুলোর এই মাসের রিপোর্ট আগে তৈরি হয়নি) */
+export const createReportsBulkSchema = z.object({
+  year: z.number().int().min(2000).max(2100),
+  month: z.number().int().min(1).max(12),
+});
+export type CreateReportsBulkInput = z.infer<typeof createReportsBulkSchema>;
 
 // ───────────── পেজ ৭: কর্মী বৃদ্ধি তালিকা ─────────────
 export const BLOOD_OPTIONS = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
@@ -80,3 +90,9 @@ export const listReportsQuerySchema = z.object({
   status: z.enum(["DRAFT", "SUBMITTED", "REVISION_REQUESTED", "REJECTED", "APPROVED"]).optional(),
 });
 export type ListReportsQuery = z.infer<typeof listReportsQuerySchema>;
+
+/** রিপোর্ট নামানো: PDF বা Excel */
+export const exportQuerySchema = z.object({
+  format: z.enum(["pdf", "xlsx"]).default("pdf"),
+});
+export type ExportQuery = z.infer<typeof exportQuerySchema>;
