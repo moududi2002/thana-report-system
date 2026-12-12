@@ -18,6 +18,7 @@ import {
   applyCarry,
   expenseExtraValues,
   formatNum,
+  normalizeInput,
   parseNum,
   REPORT_CARRY,
   type CreateReportInput,
@@ -34,6 +35,8 @@ import { ReportEngineService } from "./report-engine.service";
 const reportInclude = {
   thana: { select: { id: true, code: true, name: true } },
   expenseItems: { orderBy: { sortOrder: "asc" } },
+  staffEntries: { orderBy: { serial: "asc" } },
+  tripEntries: { orderBy: { sortOrder: "asc" }, include: { role: true, purpose: true } },
 } as const;
 type ReportRow = Prisma.ReportGetPayload<{ include: typeof reportInclude }>;
 
@@ -81,6 +84,29 @@ export class ReportsService {
       values: calc.values,
       overrides,
       expenseItems,
+      staffEntries: r.staffEntries.map((s) => ({
+        name: s.name,
+        thanaCode: s.thanaCode,
+        instCategory: s.instCategory ?? "",
+        instSubCategory: s.instSubCategory ?? "",
+        classYear: s.classYear ?? "",
+        subject: s.subject ?? "",
+        responsibility: s.responsibility ?? "",
+        workerSince: s.workerSince ?? "",
+        sector: s.sector ?? "",
+        subSector: s.subSector ?? "",
+        bloodGroup: s.bloodGroup ?? "",
+        district: s.district ?? "",
+        upazila: s.upazila ?? "",
+      })),
+      tripEntries: r.tripEntries.map((t) => ({
+        roleId: t.roleId,
+        purposeId: t.purposeId,
+        role: t.role.label,
+        purpose: t.purpose.label,
+        days: t.days,
+        times: t.times,
+      })),
       previousReportId: r.previousReportId,
       editable: this.canEdit(actor, r.status),
     };
@@ -211,35 +237,98 @@ export class ReportsService {
       }
     }
 
-    // থানা-যোগ করা ব্যয়ের সারি (তালিকা দিলে পুরোটা বদলে যায়)
-    let items: { label: string; amount: string }[] | undefined;
+    // পেজ ৬: থানা-যোগ করা ব্যয়ের সারি
+    let expense: { label: string; amount: string }[] | undefined;
     if (input.expenseItems) {
-      items = [];
+      expense = [];
       input.expenseItems.forEach((it, i) => {
         const n = parseNum(it.amount);
         if (n === null || n < 0 || n > 1e12) {
           issues.push({ path: `expenseItems.${i}.amount`, message: "টাকার পরিমাণ সঠিক নয়" });
         } else {
-          items!.push({ label: it.label, amount: formatNum(n, 2) });
+          expense!.push({ label: it.label, amount: formatNum(n, 2) });
+        }
+      });
+    }
+
+    // পেজ ৭: কর্মী তালিকা (তারিখ স্বাভাবিক করা)
+    const staff = input.staffEntries?.map((s, i) => {
+      const d = normalizeInput("date", s.workerSince);
+      if (!d.ok) issues.push({ path: `staffEntries.${i}.workerSince`, message: d.error ?? "তারিখ সঠিক নয়" });
+      return { ...s, workerSince: d.value };
+    });
+
+    // পেজ ৮: সফর — দায়িত্ব/উপলক্ষ্য এই শাখার সঠিক ধরনের অপশন হতে হবে
+    const trips = input.tripEntries;
+    if (trips) {
+      const ids = [...new Set(trips.flatMap((t) => [t.roleId, t.purposeId]))];
+      const options = await this.prisma.tripOption.findMany({
+        where: { id: { in: ids }, branchId: actor.branchId },
+      });
+      const kindOf = new Map(options.map((o) => [o.id, o.kind as string]));
+      trips.forEach((t, i) => {
+        if (kindOf.get(t.roleId) !== "ROLE") issues.push({ path: `tripEntries.${i}.roleId`, message: "দায়িত্ব সঠিক নয়" });
+        if (kindOf.get(t.purposeId) !== "PURPOSE") {
+          issues.push({ path: `tripEntries.${i}.purposeId`, message: "উপলক্ষ্য সঠিক নয়" });
         }
       });
     }
 
     if (issues.length) throw new BadRequestException({ message: "কিছু মান সঠিক নয়", issues });
 
-    const updated = items
-      ? (
-          await this.prisma.$transaction([
-            this.prisma.expenseCustomItem.deleteMany({ where: { reportId: id } }),
-            this.prisma.expenseCustomItem.createMany({
-              data: items.map((it, i) => ({ reportId: id, label: it.label, amount: it.amount, sortOrder: i })),
-            }),
-            this.prisma.report.update({ where: { id }, data: { data, overrides }, include: reportInclude }),
-          ])
-        )[2]
-      : await this.prisma.report.update({ where: { id }, data: { data, overrides }, include: reportInclude });
+    // সব পরিবর্তন একটি লেনদেনে: হয় সব সংরক্ষিত, নয় কিছুই নয়
+    const ops: Prisma.PrismaPromise<unknown>[] = [];
+    if (expense) {
+      ops.push(
+        this.prisma.expenseCustomItem.deleteMany({ where: { reportId: id } }),
+        this.prisma.expenseCustomItem.createMany({
+          data: expense.map((it, i) => ({ reportId: id, label: it.label, amount: it.amount, sortOrder: i })),
+        }),
+      );
+    }
+    if (staff) {
+      ops.push(
+        this.prisma.staffEntry.deleteMany({ where: { reportId: id } }),
+        this.prisma.staffEntry.createMany({
+          data: staff.map((s, i) => ({
+            reportId: id,
+            serial: i + 1,
+            thanaCode: report.thana.code,
+            name: s.name,
+            instCategory: s.instCategory || null,
+            instSubCategory: s.instSubCategory || null,
+            classYear: s.classYear || null,
+            subject: s.subject || null,
+            responsibility: s.responsibility || null,
+            workerSince: s.workerSince || null,
+            sector: s.sector || null,
+            subSector: s.subSector || null,
+            bloodGroup: s.bloodGroup || null,
+            district: s.district || null,
+            upazila: s.upazila || null,
+          })),
+        }),
+      );
+    }
+    if (trips) {
+      ops.push(
+        this.prisma.tripEntry.deleteMany({ where: { reportId: id } }),
+        this.prisma.tripEntry.createMany({
+          data: trips.map((t, i) => ({
+            reportId: id,
+            roleId: t.roleId,
+            purposeId: t.purposeId,
+            days: t.days,
+            times: t.times,
+            sortOrder: i,
+          })),
+        }),
+      );
+    }
+    ops.push(this.prisma.report.update({ where: { id }, data: { data, overrides }, include: reportInclude }));
 
-    return this.toDto(updated, actor);
+    const results = await this.prisma.$transaction(ops);
+    return this.toDto(results[results.length - 1] as ReportRow, actor);
   }
 
   async remove(actor: AuthUser, id: string): Promise<{ ok: true }> {

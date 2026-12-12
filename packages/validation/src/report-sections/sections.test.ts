@@ -25,9 +25,12 @@ const KNOWN_SAMPLE_DISCREPANCIES: Record<string, { sample: string; expected: str
 for (const section of SECTIONS) {
   const inputs = (registry.pages[String(section.page)] ?? []).filter((c) => c.kind === "input");
   const notes = section.sampleNotes ?? {};
-  const layoutKeys = section.blocks.flatMap((b) =>
-    b.rows.flatMap((r) => [...Object.values(r.cells), ...(r.labelKey ? [r.labelKey] : [])]),
-  );
+  const layoutKeys = [
+    ...section.blocks.flatMap((b) =>
+      b.rows.flatMap((r) => [...Object.values(r.cells), ...(r.labelKey ? [r.labelKey] : [])]),
+    ),
+    ...(section.lists ?? []).map((l) => l.key),
+  ];
 
   describe(`পেজ ${section.page}: কাঠামো`, () => {
     it("template-এর প্রতিটি ইনপুট ঘর ঠিক একবার ফর্মে আছে (কিছু বাদ/দ্বিগুণ নয়)", () => {

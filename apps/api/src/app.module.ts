@@ -7,6 +7,7 @@ import { HealthController } from "./health/health.controller";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ReportsModule } from "./reports/reports.module";
 import { ThanasModule } from "./thanas/thanas.module";
+import { TripOptionsModule } from "./trip-options/trip-options.module";
 import { UsersModule } from "./users/users.module";
 
 @Module({
@@ -18,6 +19,7 @@ import { UsersModule } from "./users/users.module";
     ThanasModule,
     UsersModule,
     ReportsModule,
+    TripOptionsModule,
   ],
   controllers: [HealthController],
 })

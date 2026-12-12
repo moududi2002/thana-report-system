@@ -10,6 +10,9 @@ import { useState } from "react";
 import { LuArrowLeft, LuCheck, LuCircleAlert, LuLock, LuSave } from "react-icons/lu";
 import { ExpenseItemsCard } from "@/components/report/expense-items-card";
 import { GridBlockView, type BlockContext } from "@/components/report/grid-block";
+import { ListFieldCard } from "@/components/report/list-field-card";
+import { StaffEntriesCard } from "@/components/report/staff-entries-card";
+import { TripEntriesCard } from "@/components/report/trip-entries-card";
 import { useReportEditor, type SaveState } from "@/components/report/use-report-editor";
 import { toBn } from "@/lib/bn";
 import { useReport } from "@/lib/queries";
@@ -43,13 +46,14 @@ export default function ReportEditorPage() {
     );
   }
 
+  const readOnly = !report.editable;
   const section = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0]!;
   const ctx: BlockContext = {
     values: editor.values,
     formulaKeys: editor.formulaKeys,
     overriddenKeys: editor.overriddenKeys,
     invalidKeys: editor.invalidKeys,
-    readOnly: !report.editable,
+    readOnly,
     onChange: editor.setValue,
     onOverride: editor.setOverride,
   };
@@ -68,7 +72,7 @@ export default function ReportEditorPage() {
               </h1>
               <div className="mt-0.5 flex items-center gap-2 text-xs">
                 <Badge tone={report.editable ? "gray" : "green"}>{reportStatusLabelBn[report.status]}</Badge>
-                {!report.editable ? (
+                {readOnly ? (
                   <span className="flex items-center gap-1 text-brand-900/60"><LuLock className="size-3" /> শুধু দেখা যাবে</span>
                 ) : null}
               </div>
@@ -116,9 +120,6 @@ export default function ReportEditorPage() {
               {toBn(s.page)}. {s.title}
             </button>
           ))}
-          <span className="flex shrink-0 items-center rounded-xl border border-dashed border-brand-200 px-3.5 py-2 text-sm text-brand-900/45">
-            পেজ ৭–৯ পরের ধাপে
-          </span>
         </div>
       </div>
 
@@ -126,14 +127,41 @@ export default function ReportEditorPage() {
         {section.blocks.map((block) => (
           <GridBlockView key={block.id} block={block} ctx={ctx} />
         ))}
+
         {section.features?.includes("expenseItems") ? (
           <ExpenseItemsCard
             items={editor.expenseItems}
             total={editor.expenseTotal}
-            readOnly={!report.editable}
+            readOnly={readOnly}
             onChange={editor.setExpenseItems}
           />
         ) : null}
+
+        {section.features?.includes("staff") ? (
+          <StaffEntriesCard
+            items={editor.staff}
+            thanaCode={report.thana.code}
+            readOnly={readOnly}
+            onChange={editor.setStaff}
+          />
+        ) : null}
+
+        {section.features?.includes("trips") ? (
+          <TripEntriesCard items={editor.trips} readOnly={readOnly} onChange={editor.setTrips} />
+        ) : null}
+
+        {section.features?.includes("lists")
+          ? (section.lists ?? []).map((l) => (
+              <ListFieldCard
+                key={`${report.id}:${l.key}`}
+                label={l.label}
+                hint={l.hint}
+                value={editor.values[l.key] ?? ""}
+                readOnly={readOnly}
+                onChange={(v) => editor.setValue(l.key, v)}
+              />
+            ))
+          : null}
       </div>
     </>
   );

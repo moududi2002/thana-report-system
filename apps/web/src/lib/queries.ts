@@ -1,7 +1,7 @@
 // apps/web/src/lib/queries.ts
 "use client";
 
-import type { MeDto, ReportDto, ReportSummaryDto, ThanaDto, UserDto } from "@repo/contracts";
+import type { MeDto, ReportDto, ReportSummaryDto, ThanaDto, TripOptionDto, UserDto } from "@repo/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 
@@ -49,4 +49,13 @@ export const useReport = (id: string) =>
     queryFn: () => api<ReportDto>(`/reports/${id}`),
     staleTime: Infinity,
     refetchOnMount: "always",
+  });
+
+export const useTripOptions = () =>
+  useQuery({
+    queryKey: ["trip-options"],
+    queryFn: () => api<TripOptionDto[]>("/trip-options"),
+    staleTime: 15_000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });

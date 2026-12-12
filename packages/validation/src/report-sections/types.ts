@@ -44,6 +44,11 @@ export interface SectionDef {
    * টেস্টে নমুনা-মিলানো থেকে বাদ যায়, কিন্তু ইঞ্জিন সঠিক হিসাবই দেয়।
    */
   sampleNotes?: Record<Ref, string>;
-    /** সেকশনে গ্রিডের বাইরের বিশেষ অংশ (যেমন থানা-যোগ করা ব্যয়ের সারি) */
-  features?: "expenseItems"[];
+  /**
+   * সেকশনে গ্রিডের বাইরের বিশেষ অংশ:
+   * expenseItems = থানা-যোগ করা ব্যয়, staff = কর্মী তালিকা, trips = সফর, lists = লাইন-তালিকা
+   */
+  features?: ("expenseItems" | "staff" | "trips" | "lists")[];
+  /** "lists" ফিচারের তালিকাগুলো: প্রতিটির মান একটি বহু-লাইন লেখা (প্রতি লাইন = একটি পয়েন্ট) */
+  lists?: { key: Ref; label: string; hint?: string }[];
 }

@@ -28,6 +28,12 @@ describe("parse / normalize", () => {
     assert.equal(normalizeInput("date", "১২/০৩/২০২৪").value, "12-03-2024");
     assert.equal(normalizeInput("int", "").value, "");
   });
+  it("লেখা ও বহু-লাইনের লেখা", () => {
+    assert.equal(normalizeInput("text", "  কুমিল্লা ").value, "কুমিল্লা");
+    assert.equal(normalizeInput("text", "ক".repeat(201)).ok, false);
+    assert.equal(normalizeInput("longtext", "১। প্রথম\r\n২। দ্বিতীয়\n").value, "১। প্রথম\n২। দ্বিতীয়");
+    assert.equal(normalizeInput("longtext", "ক".repeat(4001)).ok, false);
+  });
 });
 
 describe("calculate", () => {
