@@ -3,7 +3,7 @@
 
 import {
   workflowActionLabelBn,
-  WorkflowAction,
+  type WorkflowAction,
   type ReportDto,
 } from "@repo/contracts";
 import {
